@@ -56,7 +56,7 @@ async def test_invalid_port(monkeypatch):
 
 @pytest.mark.parametrize("host", ["localhost", "127.0.0.1"])
 async def test_allowed_origin(client, host):
-    origin = f"http://{host}:5181"
+    origin = f"http://{host}:5173"
     headers = (await client.get("/health", headers={"Origin": origin})).headers
     assert headers["access-control-allow-origin"] == origin
     assert "access-control-allow-credentials" not in headers
@@ -66,5 +66,5 @@ async def test_restricted_cors(client):
     response = (await client.get("/health", headers={"Origin": "https://example.org"}))
     assert "access-control-allow-origin" not in response.headers
     assert (await client.options("/health", headers={
-        "Origin": "http://localhost:5181", "Access-Control-Request-Method": "POST",
+        "Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST",
     })).status_code == 400

@@ -6,7 +6,7 @@ Help older adults, caregivers and other users compare outdoor activity windows u
 
 - 0 completed. Reviewed scope and local environment.
 - 1A approved frontend foundation. Verify React rendering, Tailwind styles, strict TypeScript, ESLint and production build.
-- 1B implemented and tested locally, pending human review. 1C frontend connection awaits approval.
+- 1B manually verified and approved. 1C local health connection implemented, awaiting human review.
 - 2 pending. City search and aligned weather and air quality over 24 hours with attribution, local times and explicit missing data.
 - 3 pending. Approve scoring examples before implementing deterministic scoring, contiguous window ranking, explanations and no-favourable-window handling.
 - 4 pending. Accessible mobile and desktop planner, timeline and comparison with tested live and failure paths.

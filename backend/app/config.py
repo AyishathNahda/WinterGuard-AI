@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     app_name: str = Field(default="WinterGuard AI", min_length=1)
     version: str = Field(default="0.1.0", min_length=1)
-    frontend_port: Literal["5173", "5181"] = "5181"
+    frontend_port: Literal["5173"] = "5173"
 
     @property
     def origins(self) -> list[str]:

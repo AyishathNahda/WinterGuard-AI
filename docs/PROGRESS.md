@@ -25,3 +25,17 @@ Added backend/app/{__init__,config,main}.py, tests/test_app.py and pinned requir
 
 Checkpoint 1B remains uncommitted. No frontend integration or cloud resources. Stop before 1C.
 The project owner completed manual verification of the backend environment and functionality and approved checkpoint 1B and its local commit.
+
+## December 18, 2026 · Checkpoint 1C
+
+Committed the 12 inspected 1B files locally as af50204 after owner approval. No credential matches, generated dependencies or push.
+
+Added frontend/src/api.ts, frontend/.env.example and docs/ARCHITECTURE.md. Updated App.tsx, vite.config.ts, root .env.example, backend settings and CORS tests, README, project plan and AI disclosure. Vite uses 5173 and FastAPI uses 8000.
+
+- python -m pytest -q -W error passed 7 tests in 0.80 seconds.
+- Missing npm binaries persisted after offline rebuild. npm.cmd ci --ignore-scripts --no-audit --no-fund restored the locked dependencies. Fixed three lint findings by preserving exception causes. npm.cmd run typecheck, npm.cmd run lint and npm.cmd run build passed. Vite transformed 17 modules in 298 ms.
+- Isolated headless Edge showed Connected with WinterGuard AI v0.1.0. Stopping the test Uvicorn server and selecting Check again showed Disconnected. Restarting it and selecting Retry restored Connected.
+- A separate temporary loopback test server verified the loading message, five-second timeout, incomplete JSON object and HTTP 503 messages in Edge. Test servers stopped.
+
+The status is refreshed on demand. Human review pending. No 1C commit or further features.
+The owner manually confirmed that React displayed a successful FastAPI connection and approved 1C. Failure and retry checks were performed by Codex.

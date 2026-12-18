@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-Checkpoint 1A introduces a static React development screen. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. No forecast, medical guidance, scoring or cloud integration is available yet.
+The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. No forecast, medical guidance, scoring or cloud integration is available yet.
 
 ## Local verification
 
@@ -14,10 +14,10 @@ npm.cmd ci --ignore-scripts
 npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
-npm.cmd run dev -- --host 127.0.0.1 --port 5181 --strictPort
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open http://127.0.0.1:5181/ and check for the WinterGuard AI heading, development label and teal left border. Stop Vite with Ctrl+C. No environment variables or credentials are needed. Keep package-lock.json with package.json.
+Open http://127.0.0.1:5173/ and check for the WinterGuard AI heading, development label and teal left border. Stop Vite with Ctrl+C. No environment variables or credentials are needed. Keep package-lock.json with package.json.
 
 See the [plan](docs/PROJECT_PLAN.md), [progress](docs/PROGRESS.md), [AI disclosure](docs/AI_TOOL_DISCLOSURE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
@@ -47,4 +47,12 @@ Start-Process http://127.0.0.1:8000/docs
 
 Expect name WinterGuard AI, version 0.1.0 and status ok. Expand GET /health in Swagger UI and choose Try it out then Execute. The interface uses external Swagger assets. The schema is at /openapi.json.
 
-Settings default to loopback frontend origins on port 5181. From backend, optionally copy ../.env.example to .env and set WG_FRONTEND_PORT to 5173 or 5181. Process environment variables take precedence. Restart after changes. CORS allows GET without credentials. Health reports process availability only.
+Settings default to loopback frontend origins on port 5173. From backend, optionally copy ../.env.example to .env and set WG_FRONTEND_PORT to 5173. Process environment variables take precedence. Restart after changes. CORS allows GET without credentials. Health reports process availability only.
+
+## Checkpoint 1C connectivity
+
+Run the backend and frontend in separate PowerShell windows using the commands above. Vite binds to 127.0.0.1 on port 5173 and fails if the port is occupied. Remove any old WG_FRONTEND_PORT override or set it to 5173 before starting FastAPI.
+
+The API defaults to http://127.0.0.1:8000. To override it, run Copy-Item .env.example .env.local from frontend if no local file exists. Edit VITE_API_BASE_URL and restart Vite. This value is public in the browser bundle. Never put credentials in VITE_ variables.
+
+Open http://127.0.0.1:5173/ and confirm Connected with the service name and version. Stop Uvicorn with Ctrl+C, select Check again and confirm Disconnected. Restart Uvicorn and select Retry to recover. Checks run on mount and on demand. See [architecture](docs/ARCHITECTURE.md).
