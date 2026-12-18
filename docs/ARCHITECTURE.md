@@ -43,3 +43,17 @@ The adapter checks units, equal array lengths and numeric bounds, maps Unix seco
 HTTPX transport is shared with geocoding. Three-second operation timeout, one retry after 200 ms for network errors, timeouts or 5xx, eight-second overall deadline. Errors include 422 invalid coordinates, 429 throttled without retry, 502 rejected or invalid data, 503 unavailable and 504 timeout. Uvicorn access log filtering strips query strings and HTTPX/HTTP Core log levels suppress URL-bearing informational traces. Successful weather responses request no storage. Avoid private coordinates in URLs and audit proxy logging before deployment.
 
 Current conditions would require separate current fields, interval metadata, validation and labeling. They are model estimates and are deferred. No air quality, scoring, aggregation or dashboard is included.
+
+## Standalone air quality · 2C
+
+GET /api/v1/air-quality accepts the same direct numeric coordinates as weather. FastAPI validates bounds, constructs Coordinates and injects an AirProvider. The OpenMeteoAir adapter calls https://air-quality-api.open-meteo.com/v1/air-quality via shared asynchronous HTTPX transport with hourly=us_aqi,pm2_5,pm10, forecast_hours=27, timezone=auto and timeformat=unixtime.
+
+The adapter verifies USAQI for the consolidated US index and μg/m³ for both particle concentrations. Each row retains the exact Unix instant as UTC. All measurements are nullable, finite and nonnegative when present. Missing PM10 columns yield null values. Missing US AQI or PM2.5 columns, inconsistent lengths, invalid units, missing or nonconsecutive timestamps and invalid zones fail validation. No imputation or risk calculation occurs.
+
+The service verifies the IANA timezone, skips started timestamps and requires 24 consecutive upcoming records. The first must be less than an hour away. Metadata includes provider, source URL, attribution, standard, particulate unit, forecast kind and backend retrieval time. Preserve the distinction between retrieval time and forecast validity. A future dashboard must fetch and label current conditions separately.
+
+The shared transport retries network failures, timeouts and 5xx once after 200 ms, with a three-second operation timeout and an eight-second overall deadline. HTTP errors include 422 invalid coordinates, 429 throttling without retry, 502 invalid or rejected provider response, 503 unavailable and 504 timeout. Existing query redaction and HTTP client logging restrictions apply. Successful responses request no storage.
+
+### Timing evidence for 2D
+
+On December 18, 2026 the air and weather timestamp sets shared 24 exact UTC instants in each of four live city checks. Both India cities used :30 UTC, Doha and London :00 UTC. Future requests can straddle a boundary or have different coverage. Compare exact timestamp keys, never round or pair by index. Preserve missingness and independent retrieval metadata. No aggregation is implemented.

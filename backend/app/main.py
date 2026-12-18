@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from .air_quality_routes import air_router
 from .config import Settings
 from .location_routes import router
 from .weather_routes import weather_router, protect_logs
@@ -30,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     protect_logs()
     api.include_router(router)
     api.include_router(weather_router)
+    api.include_router(air_router)
     return api
 
 

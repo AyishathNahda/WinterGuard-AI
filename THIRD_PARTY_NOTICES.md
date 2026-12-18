@@ -254,3 +254,9 @@ The [free API terms](https://open-meteo.com/en/terms) restrict use to non-commer
 Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Forecast API](https://open-meteo.com/en/docs) and [free use terms](https://open-meteo.com/en/terms). The same non-commercial limits above apply. Preserve a visible provider link and license in future forecast displays. WinterGuard renames fields, validates units, converts Unix times to UTC, preserves missing values and selects 24 future records. No endorsement is implied.
 
 [tzdata 2026.6](https://pypi.org/project/tzdata/2026.6/) by the Python Software Foundation supplies [IANA timezone data](https://www.iana.org/time-zones). [Source and Apache 2.0 license](https://github.com/python/tzdata). Preserve bundled notices when redistributing.
+
+## Outdoor air quality · 2C
+
+Credit the [CAMS ENSEMBLE data provider](https://confluence.ecmwf.int/display/CKB/CAMS%2BRegional%3A%2BEuropean%2Bair%2Bquality%2Banalysis%2Band%2Bforecast%2Bdata%2Bdocumentation/) and [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) alongside displayed data. The Copernicus Atmosphere Monitoring Service supplies European regional and global atmospheric composition forecasts. [CAMS](https://atmosphere.copernicus.eu/) model resolution varies by domain. The API supplies hourly model estimates, not site-specific observations.
+
+[Open-Meteo terms](https://open-meteo.com/en/terms) apply, including the free non-commercial limits above. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). WinterGuard renames fields, validates units, converts Unix timestamps to UTC and selects future hours. US AQI is supplied by Open-Meteo. No endorsement is implied.

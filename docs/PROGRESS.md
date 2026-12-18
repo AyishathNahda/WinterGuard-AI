@@ -62,3 +62,13 @@ Added backend/app/provider.py, weather.py, weather_provider.py, weather_routes.p
 
 No current conditions, air quality, frontend changes or AWS resources. Checkpoint 2B remains local and uncommitted.
 The owner compared the Doha forecast with Google Weather and observed plausible differences between providers and forecast times. This was a plausibility check, not a quantitative accuracy assessment. The owner approved 2B.
+
+## December 18, 2026 · Checkpoint 2C
+
+After reviewing 16 staged files and scanning for secrets, committed and pushed approved 2B. Local HEAD and remote main both matched 747b541f3e360c2ad43ae78b2496060a001ae1e9. Added backend/app/air_quality.py, air_quality_provider.py, air_quality_routes.py and backend/tests/test_air_quality.py. Registered router in main.py. Updated README, architecture, plan, disclosure and notices. No dependency changes.
+
+- python -m pip check found no broken requirements. python -m pytest -q -W error passed 98 tests in 3.78 seconds, including 35 new deterministic air-quality tests.
+- Temporary Uvicorn on port 8012 verified health, OpenAPI, London search and separate weather and air-quality requests. All four air-quality calls returned HTTP 200, 24 records and no null measurements. Four air-quality access records and no raw coordinate parameters were detected. Server stopped.
+- Live public city sample retrieved December 18 at 13:20:35–39 UTC. First forecast values are US AQI, PM2.5 and PM10, with concentrations in μg/m³. Bengaluru 95 / 27.2 / 29.3 and New Delhi 161 / 73.1 / 74.7 at 13:30 UTC. Doha 146 / 41.4 / 154.1 and London 23 / 3.6 / 9.4 at 14:00 UTC. All 24 timestamps matched each city's separate weather set in this run.
+- Current outdoor conditions need a separate label and data source on the future dashboard. No merged data, scores, interface changes or AWS resources. 2C is uncommitted and awaits review.
+The owner approved 2C and identified an older backend process and port conflict as the cause of the local air-quality API issue. No additional manual test results were reported.

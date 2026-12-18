@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides hourly outdoor weather forecasts. Scoring and cloud deployment are pending.
+The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides separate hourly outdoor weather and air-quality forecasts. Scoring and cloud deployment are pending.
 
 ## Local verification
 
@@ -91,3 +91,18 @@ GET /api/v1/weather accepts numeric latitude from −90 to 90 and longitude from
 Expect 24 consecutive UTC records beginning at the first hourly provider timestamp at or after retrieval. These are model forecasts. Retrieval time records when the backend obtained the data. Use the IANA timezone to display local dates. Each record includes time_utc, temperature_c and apparent_temperature_c (°C), relative_humidity_pct and precipitation_probability_pct (%), wind_speed_kmh (km/h), visibility_m (metres) and weather_code (WMO code). Null means unknown. See [architecture](docs/ARCHITECTURE.md) for failure handling.
 
 Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized and filtered by WinterGuard AI. The React screen still checks health only.
+
+## Outdoor air quality · 2C
+
+Restart Uvicorn and request GET /api/v1/air-quality with latitude (−90 to 90) and longitude (−180 to 180). Use public city coordinates for manual checks.
+
+```powershell
+$air = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/air-quality?latitude=25.29&longitude=51.53'
+$air | Select-Object source,attribution,timezone,retrieved_at_utc,kind,aqi_standard,particulate_unit
+$air.hourly.Count
+$air.hourly | Select-Object -First 3
+```
+
+Expect 24 consecutive upcoming hourly timestamps in UTC. Each record has time_utc, us_aqi (US index points), pm2_5_ug_m3 and pm10_ug_m3 (μg/m³). The standard is US AQI in all countries. Null means unavailable. These are outdoor model forecasts. Current readings and aggregation are pending. GET URLs may persist in browser history or proxy logs.
+
+Air quality forecasts by [CAMS ENSEMBLE and CAMS Global](https://atmosphere.copernicus.eu/) via [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). See [attribution and processing](THIRD_PARTY_NOTICES.md).

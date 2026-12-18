@@ -7,7 +7,7 @@ Help older adults, caregivers and other users compare outdoor activity windows u
 - 0 completed. Reviewed scope and local environment.
 - 1A approved frontend foundation. Verify React rendering, Tailwind styles, strict TypeScript, ESLint and production build.
 - 1B manually verified and approved. 1C approved after owner verification of a successful connection.
-- 2A approved and published. 2B coordinate-only outdoor weather API implemented, awaiting review. 2C air quality and 2D UTC alignment remain pending.
+- 2A approved and published. 2B weather approved and published. 2C standalone air quality implemented, pending review. 2D UTC alignment awaits approval.
 - 3 pending. Approve scoring examples before implementing deterministic scoring, contiguous window ranking, explanations and no-favourable-window handling.
 - 4 pending. Accessible mobile and desktop planner, timeline and comparison with tested live and failure paths.
 - 5 optional. Consider Bedrock only after the core journey works.
@@ -22,3 +22,4 @@ Stop for review after every checkpoint. Commits, pushes and cloud changes need s
 - Show loading, denial, timeout, unavailable location and low-accuracy states. Offer retry and manual city search in all cases. Allow changing location for remote planning. Display region and country to distinguish matches and require a deliberate selection.
 - Use reduced precision before transmission where appropriate. Do not store exact personal coordinates, request addresses or log precise locations. A city name is optional. Display **Current location** without reverse geocoding.
 - 4C–4D automatically retrieve and display local outdoor weather and air quality once coordinates are available, before requiring preferences or activity choices. Clearly distinguish outdoor forecasts from indoor conditions. Personalization then leads to an explainable plan.
+- Future dashboard acceptance requires separate current outdoor conditions and upcoming forecasts with source, valid time and retrieval time. Do not substitute the first future hour for current conditions. Show unavailable if current data is missing. Identify modeled estimates and distinguish them from observations.
