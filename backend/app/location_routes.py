@@ -5,8 +5,9 @@ from typing import Annotated
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from .provider import ProviderError
 from .geocoding import OpenMeteo
-from .locations import CityQuery, Geocoder, LocationResults, SearchError, find_locations
+from .locations import CityQuery, Geocoder, LocationResults, find_locations
 
 router = APIRouter(prefix="/api/v1", tags=["Locations"])
 
@@ -26,5 +27,5 @@ async def locations(
             return await find_locations(query, provider)
     except TimeoutError:
         raise HTTPException(504, "Location search timed out.") from None
-    except SearchError as exc:
+    except ProviderError as exc:
         raise HTTPException(exc.status, str(exc)) from None

@@ -248,3 +248,9 @@ Checkpoint 1A uses npm packages only. No external APIs, templates, fonts, images
 Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), location data based on [GeoNames](https://www.geonames.org/about.html). Open-Meteo data is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Preserve both source links and the license link alongside future displayed results. Indicate that WinterGuard normalizes fields, renames admin1, merges spelling variants, removes duplicate IDs and limits results. No endorsement is implied.
 
 The [free API terms](https://open-meteo.com/en/terms) restrict use to non-commercial purposes and require fewer than 600 calls per minute, 5,000 per hour and 10,000 per day. Count retries and alias lookups separately. Local student prototype use assumes non-commercial use. Confirm applicability before public release or commercial use. No paid subscription or API key was used.
+
+## Weather and timezone data · 2B
+
+Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Forecast API](https://open-meteo.com/en/docs) and [free use terms](https://open-meteo.com/en/terms). The same non-commercial limits above apply. Preserve a visible provider link and license in future forecast displays. WinterGuard renames fields, validates units, converts Unix times to UTC, preserves missing values and selects 24 future records. No endorsement is implied.
+
+[tzdata 2026.6](https://pypi.org/project/tzdata/2026.6/) by the Python Software Foundation supplies [IANA timezone data](https://www.iana.org/time-zones). [Source and Apache 2.0 license](https://github.com/python/tzdata). Preserve bundled notices when redistributing.

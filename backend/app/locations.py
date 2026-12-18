@@ -1,5 +1,7 @@
 from typing import Annotated, Protocol
 
+from .provider import ProviderError
+
 from pydantic import BaseModel, Field, StringConstraints
 
 CityQuery = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
@@ -24,12 +26,6 @@ class LocationResults(BaseModel):
     results: list[Location]
 
 
-class SearchError(Exception):
-    def __init__(self, status: int, message: str):
-        super().__init__(message)
-        self.status = status
-
-
 class Geocoder(Protocol):
     async def search(self, name: str) -> list[Location]: ...
 
@@ -37,7 +33,7 @@ class Geocoder(Protocol):
 async def find_locations(query: str, provider: Geocoder) -> LocationResults:
     name = " ".join(query.split())
     if not any(c.isalpha() for c in name) or any(c.isdigit() for c in name):
-        raise SearchError(422, "Enter a city name, without a street number or postal code.")
+        raise ProviderError(422, "Enter a city name, without a street number or postal code.")
     names = ["Bengaluru", name] if name.casefold() == "bangalore" else [name]
     matches: dict[int, Location] = {}
     for term in names:

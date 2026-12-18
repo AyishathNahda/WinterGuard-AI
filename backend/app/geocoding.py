@@ -1,9 +1,7 @@
-import asyncio
-
 import httpx
-from pydantic import ValidationError
+from .provider import request_json, ProviderError
 
-from .locations import LIMIT, Location, SearchError
+from .locations import LIMIT, Location
 
 URL = "https://geocoding-api.open-meteo.com/v1/search"
 
@@ -31,23 +29,7 @@ class OpenMeteo:
 
     async def search(self, name: str) -> list[Location]:
         params = {"name": name, "count": LIMIT, "language": "en", "format": "json"}
-        for attempt in range(2):
-            try:
-                response = await self.client.get(URL, params=params, timeout=3.0)
-                if response.status_code == 429:
-                    raise SearchError(429, "Location search rate limited. Try again later.")
-                if response.status_code >= 500:
-                    failure = SearchError(503, "Location provider unavailable.")
-                elif response.status_code != 200:
-                    raise SearchError(502, "Location provider rejected the request.")
-                else:
-                    return normalize(response.json())
-            except httpx.TimeoutException:
-                failure = SearchError(504, "Location search timed out.")
-            except httpx.RequestError:
-                failure = SearchError(503, "Cannot reach location provider.")
-            except (ValidationError, ValueError):
-                raise SearchError(502, "Invalid location provider response.") from None
-            if not attempt:
-                await asyncio.sleep(0.2)
-        raise failure
+        try:
+            return normalize(await request_json(self.client, URL, params))
+        except ValueError:
+            raise ProviderError(502, "Invalid location provider response.") from None

@@ -5,9 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .config import Settings
-
-
 from .location_routes import router
+from .weather_routes import weather_router, protect_logs
 
 
 class HealthResponse(BaseModel):
@@ -28,7 +27,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> HealthResponse:
         return HealthResponse(name=config.app_name, version=config.version)
 
+    protect_logs()
     api.include_router(router)
+    api.include_router(weather_router)
     return api
 
 

@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. No forecast, medical guidance, scoring or cloud integration is available yet.
+The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides hourly outdoor weather forecasts. Scoring and cloud deployment are pending.
 
 ## Local verification
 
@@ -71,4 +71,23 @@ foreach ($city in 'Bangalore','New Delhi','London','Springfield') {
 
 GET /api/v1/locations?query=Bangalore accepts 2–80 trimmed characters with a letter and no digits. The results array holds up to ten choices. Optional metadata may be null. No match returns HTTP 200 with an empty array. Expect 422 for invalid input, 429 for throttling, 502 for invalid or rejected provider responses, 503 for unavailability and 504 for timeouts. The backend tests use synthetic responses. The commands above use live data.
 
-Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) using [GeoNames](https://www.geonames.org/) data. See [notices](THIRD_PARTY_NOTICES.md) for attribution and transformations. The future 4B planner will prioritize permission-based one-time browser location and keep manual search available. No location UI or outdoor forecast exists yet.
+Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) using [GeoNames](https://www.geonames.org/) data. See [notices](THIRD_PARTY_NOTICES.md) for attribution and transformations. The future 4B planner will prioritize permission-based one-time browser location and keep manual search available. The location interface is pending.
+
+## Outdoor weather · 2B
+
+Restart Uvicorn after installing requirements-dev.txt in the backend virtual environment. Run the following PowerShell commands in another terminal using public city coordinates.
+
+```powershell
+$url = 'http://127.0.0.1:8000/api/v1/weather?latitude=12.97&longitude=77.59'
+$forecast = Invoke-RestMethod $url
+$forecast | Select-Object source,source_url,kind,timezone,retrieved_at_utc
+$forecast.hourly.Count
+$forecast.hourly | Select-Object -First 2
+$forecast.hourly | Select-Object -Last 1
+```
+
+GET /api/v1/weather accepts numeric latitude from −90 to 90 and longitude from −180 to 180. No name or ID is needed. Use public coordinates for manual tests. URLs can persist in browser history and proxy logs. The provider receives the supplied coordinates.
+
+Expect 24 consecutive UTC records beginning at the first hourly provider timestamp at or after retrieval. These are model forecasts. Retrieval time records when the backend obtained the data. Use the IANA timezone to display local dates. Each record includes time_utc, temperature_c and apparent_temperature_c (°C), relative_humidity_pct and precipitation_probability_pct (%), wind_speed_kmh (km/h), visibility_m (metres) and weather_code (WMO code). Null means unknown. See [architecture](docs/ARCHITECTURE.md) for failure handling.
+
+Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized and filtered by WinterGuard AI. The React screen still checks health only.

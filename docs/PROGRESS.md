@@ -49,3 +49,16 @@ Committed approved 1C locally as c32afa9 after checking 12 staged files and scan
 - Raw Bangalore returned only Bangalore Town in Pakistan, so the service additionally queries Bengaluru and merges provider IDs. No selection is made. Live results may change.
 - Automatic location is planned for 4B. No frontend change, forecasts, persistence, AWS provisioning or 2A commit. Stop pending review.
 The owner manually verified successful searches for Bangalore, New Delhi, London and Qatar using PowerShell and approved 2A.
+
+## December 18, 2026 · Checkpoint 2B
+
+Checked exclusions and scanned staged files and three historical trees. After owner confirmation of public author email visibility, pushed the four approved commits to AyishathNahda/WinterGuard-AI. Remote main matched local 81d81055675bafa84f115d2d41437233a13565a3. No history rewrite.
+
+Added backend/app/provider.py, weather.py, weather_provider.py, weather_routes.py and backend/tests/test_weather.py. Updated geocoding.py, locations.py, location_routes.py, main.py, requirements.txt, README, plan, architecture, disclosure and notices. The Windows environment had zero available IANA zones, so tzdata 2026.6 was installed only inside backend/.venv.
+
+- python -m pip check reported no broken requirements. python -m pytest -q -W error passed 63 tests in 3.21 seconds, including all 32 previous tests. New tests use fixed synthetic data.
+- Direct HTTP on a temporary Uvicorn server on port 8012 verified health, OpenAPI and London search. All four weather calls returned HTTP 200 and 24 records with zero null measurements. Captured Uvicorn output contained four weather access entries and no latitude or longitude query parameters.
+- Live retrieval December 18 at 13:08 UTC. First to last local hourly timestamps span December 18 to 19. Bengaluru and New Delhi 19:00 to 18:00 Asia/Kolkata, Doha 17:00 to 16:00 Asia/Qatar, London 14:00 to 13:00 Europe/London. First forecast temperatures respectively 24.7, 14.1, 21.6 and 10.1 °C. Public city coordinates only. Server stopped.
+
+No current conditions, air quality, frontend changes or AWS resources. Checkpoint 2B remains local and uncommitted.
+The owner compared the Doha forecast with Google Weather and observed plausible differences between providers and forecast times. This was a plausibility check, not a quantitative accuracy assessment. The owner approved 2B.
