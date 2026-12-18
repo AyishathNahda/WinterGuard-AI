@@ -11,3 +11,17 @@ Initialized an empty main branch with git init -b main. Added .gitignore, .env.e
 - git check-ignore matched build output, node_modules, local environment files, AWS credentials and a sample private key path. git status confirmed no commits.
 
 The project owner independently verified development server startup, TypeScript compilation, ESLint, production build and a clean dependency installation. All passed. The owner reported zero vulnerabilities from npm audit and approved checkpoint 1A and the first local commit. No push authorized.
+
+## December 18, 2026 · Checkpoint 1B
+
+Created approved local 1A commit 0f9a37e after reviewing 17 staged paths and scanning credentials. No push. The signed Python 3.13.17 per-user installer succeeded alongside 3.10.9 after the 3.13.18 Windows URL returned 404. Created backend/.venv and installed project dependencies there.
+
+Added backend/app/{__init__,config,main}.py, tests/test_app.py and pinned requirements.txt and requirements-dev.txt. Updated .env.example, README, third-party notices, disclosure, plan and progress. See README for PowerShell commands.
+
+- Verified the interpreter and virtual environment prefixes. python -m pip install --no-index -r requirements-dev.txt accepted the installed pins. python -m pip check found no broken requirements.
+- Temporary Uvicorn server on 127.0.0.1 port 8000 returned HTTP 200 for /health, /docs and /openapi.json. Verified JSON, Swagger bootstrap and schema route. Server stopped. Interactive browser review pending.
+- Sandbox test execution stalled. Normal Windows execution passed seven tests with a TestClient deprecation warning. Switched to HTTPX ASGITransport. python -m pytest -q -W error passed all seven tests in 0.49 seconds.
+- git check-ignore confirmed .venv, .env, pytest and bytecode cache exclusions.
+
+Checkpoint 1B remains uncommitted. No frontend integration or cloud resources. Stop before 1C.
+The project owner completed manual verification of the backend environment and functionality and approved checkpoint 1B and its local commit.
