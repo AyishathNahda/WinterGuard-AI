@@ -56,3 +56,19 @@ Run the backend and frontend in separate PowerShell windows using the commands a
 The API defaults to http://127.0.0.1:8000. To override it, run Copy-Item .env.example .env.local from frontend if no local file exists. Edit VITE_API_BASE_URL and restart Vite. This value is public in the browser bundle. Never put credentials in VITE_ variables.
 
 Open http://127.0.0.1:5173/ and confirm Connected with the service name and version. Stop Uvicorn with Ctrl+C, select Check again and confirm Disconnected. Restart Uvicorn and select Retry to recover. Checks run on mount and on demand. See [architecture](docs/ARCHITECTURE.md).
+
+## Manual city lookup · 2A
+
+Restart Uvicorn to load the new endpoint. Use public city names only. Searches are sent to Open-Meteo and may appear in access logs. Avoid private information. In PowerShell run
+
+```powershell
+$base = 'http://127.0.0.1:8000/api/v1/locations'
+foreach ($city in 'Bangalore','New Delhi','London','Springfield') {
+    $query = [uri]::EscapeDataString($city)
+    (Invoke-RestMethod "$base`?query=$query").results | Format-Table id,name,region,country,country_code,latitude,longitude,timezone
+}
+```
+
+GET /api/v1/locations?query=Bangalore accepts 2–80 trimmed characters with a letter and no digits. The results array holds up to ten choices. Optional metadata may be null. No match returns HTTP 200 with an empty array. Expect 422 for invalid input, 429 for throttling, 502 for invalid or rejected provider responses, 503 for unavailability and 504 for timeouts. The backend tests use synthetic responses. The commands above use live data.
+
+Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) using [GeoNames](https://www.geonames.org/) data. See [notices](THIRD_PARTY_NOTICES.md) for attribution and transformations. The future 4B planner will prioritize permission-based one-time browser location and keep manual search available. No location UI or outdoor forecast exists yet.

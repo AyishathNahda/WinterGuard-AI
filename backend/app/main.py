@@ -7,6 +7,9 @@ from pydantic import BaseModel
 from .config import Settings
 
 
+from .location_routes import router
+
+
 class HealthResponse(BaseModel):
     name: str
     version: str
@@ -25,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> HealthResponse:
         return HealthResponse(name=config.app_name, version=config.version)
 
+    api.include_router(router)
     return api
 
 

@@ -242,3 +242,9 @@ Checkpoint 1A uses npm packages only. No external APIs, templates, fonts, images
 - [typing-inspection 0.4.5](https://pypi.org/project/typing-inspection/0.4.5/) — MIT
 - [typing_extensions 4.16.0](https://pypi.org/project/typing_extensions/4.16.0/) — PSF-2.0
 - [uvicorn 0.58.0](https://pypi.org/project/uvicorn/0.58.0/) — BSD-3-Clause
+
+## Geocoding · 2A
+
+Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), location data based on [GeoNames](https://www.geonames.org/about.html). Open-Meteo data is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Preserve both source links and the license link alongside future displayed results. Indicate that WinterGuard normalizes fields, renames admin1, merges spelling variants, removes duplicate IDs and limits results. No endorsement is implied.
+
+The [free API terms](https://open-meteo.com/en/terms) restrict use to non-commercial purposes and require fewer than 600 calls per minute, 5,000 per hour and 10,000 per day. Count retries and alias lookups separately. Local student prototype use assumes non-commercial use. Confirm applicability before public release or commercial use. No paid subscription or API key was used.

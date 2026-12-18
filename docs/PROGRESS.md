@@ -39,3 +39,13 @@ Added frontend/src/api.ts, frontend/.env.example and docs/ARCHITECTURE.md. Updat
 
 The status is refreshed on demand. Human review pending. No 1C commit or further features.
 The owner manually confirmed that React displayed a successful FastAPI connection and approved 1C. Failure and retry checks were performed by Codex.
+
+## December 18, 2026 · Checkpoint 2A
+
+Committed approved 1C locally as c32afa9 after checking 12 staged files and scanning for secrets. No push. Added app/locations.py, app/geocoding.py, app/location_routes.py and tests/test_locations.py under backend. Registered the router in main.py. Moved HTTPX, HTTP Core and certifi pins into runtime requirements. Updated README, project plan, architecture, AI disclosure and third-party notices.
+
+- python -m pip check reported no broken dependencies. python -m pytest -q -W error passed 32 tests in 1.76 seconds including seven existing tests. New tests used synthetic data or HTTPX MockTransport.
+- Direct live GET requests through temporary Uvicorn on 127.0.0.1 port 8012 returned HTTP 200 for Bangalore (2), New Delhi (2), London (10), Springfield (10) and zzzyyyxxxqqq (0). Health and OpenAPI remained available. Test server stopped.
+- Raw Bangalore returned only Bangalore Town in Pakistan, so the service additionally queries Bengaluru and merges provider IDs. No selection is made. Live results may change.
+- Automatic location is planned for 4B. No frontend change, forecasts, persistence, AWS provisioning or 2A commit. Stop pending review.
+The owner manually verified successful searches for Bangalore, New Delhi, London and Qatar using PowerShell and approved 2A.

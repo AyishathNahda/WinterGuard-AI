@@ -10,3 +10,4 @@ The project owner reviewed and approved the architecture, stack, scope, structur
 The current frontend has no runtime AI integration. Include tools actually used in the submission write-up.
 Codex configured Python 3.13 alongside the existing interpreter with owner approval, implemented the FastAPI health endpoint, settings and tests, and verified local HTTP responses. The owner manually verified the backend environment and functionality and approved 1B.
 Codex implemented checkpoint 1C and ran frontend checks, backend tests and Edge connectivity checks. The owner manually confirmed the successful frontend connection and approved 1C.
+Codex reviewed provider documentation, implemented the 2A manual geocoding backend, ran mocked and live tests and documented the owner-requested automatic-location roadmap. The owner confirmed PowerShell searches for Bangalore, New Delhi, London and Qatar and approved 2A.
