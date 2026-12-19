@@ -18,7 +18,7 @@ Open-Meteo admin1 becomes region. Empty provider results, including timing-only 
 
 ## Planned direct location path
 
-Coordinates validates finite numeric latitude and longitude independently of Location, which adds manual search metadata. Future weather, air quality and plan requests will accept coordinates without a name or ID. Resolve timezone from forecast metadata when unavailable. No reverse geocoding dependency.
+Coordinates validates finite numeric latitude and longitude independently of Location, which adds manual search metadata. Weather, air quality and plan requests accept coordinates without a name or ID. Resolve timezone from forecast metadata when unavailable. No reverse geocoding dependency.
 
 In 4B the browser will obtain a single position with permission over HTTPS, reduce precision before transmission and discard the raw fix. Use request bodies for personal coordinates and exclude bodies, query strings and precise locations from application and infrastructure logs. Avoid storing fixes. Use Current location as the label. Manual search remains available for other places or when detection fails. Both paths will feed automatic outdoor forecast retrieval. No browser positioning or forecast requests are implemented yet.
 
@@ -56,7 +56,7 @@ The shared transport retries network failures, timeouts and 5xx once after 200 m
 
 ### Timing evidence for 2D
 
-On December 18, 2026 the air and weather timestamp sets shared 24 exact UTC instants in each of four live city checks. Both India cities used :30 UTC, Doha and London :00 UTC. Future requests can straddle a boundary or have different coverage. Compare exact timestamp keys, never round or pair by index. Preserve missingness and independent retrieval metadata. No aggregation is implemented.
+On December 18, 2026 the air and weather timestamp sets shared 24 exact UTC instants in each of four live city checks. Both India cities used :30 UTC, Doha and London :00 UTC. Future requests can straddle a boundary or have different coverage. Compare exact timestamp keys, never round or pair by index. Preserve missingness and independent retrieval metadata. Aggregation is described below.
 
 ## Combined environmental forecast · 2D
 
@@ -68,10 +68,16 @@ asyncio.wait gives both tasks one eight-second budget. The shared transport reta
 
 environment.combine takes typed data and a reference, independent of HTTP. It indexes each series by exact UTC instant. Duplicates, inconsistent hourly cadence within a source or no overlap with the next 24 hours invalidate that source. Whole-hour gaps are retained as missing observations. Use weather's cadence when available, otherwise air quality's. For anchor t and reference r, start = r + ((t − r) modulo one hour). This yields the first grid timestamp at or after r. Look up start plus 0 through 23 hours. Never round input times, interpolate or use array positions. A source on a different minute offset can have zero matches even if reachable. Local DST skips and repeated times never change the UTC keys. If valid zones disagree retain both, flag partial coverage and use the weather zone provisionally.
 
-For n weather records, m air records and h output slots, expected time and space are O(n + m + h), with h = 24 and ten fields per slot. available_count includes zero and excludes null. All ten fields, including optional ones, count toward completeness. Per hour, ten present means complete, one through nine partial, none insufficient. At forecast level 240 fields and consistent zones mean complete, zero fields insufficient, otherwise partial. This metric describes coverage only. Future scoring must determine required inputs independently. Provider matched_hours counts timestamp matches even when a value is null.
+For n weather records, m air records and h output slots, expected time and space are O(n + m + h), with h = 24 and ten fields per slot. available_count includes zero and excludes null. All ten fields, including optional ones, count toward completeness. Per hour, ten present means complete, one through nine partial, none insufficient. At forecast level 240 fields and consistent zones mean complete, zero fields insufficient, otherwise partial. This metric describes coverage only. RiskShield determines required inputs independently. Provider matched_hours counts timestamp matches even when a value is null.
 
 One unavailable source leaves the other intact with HTTP 200 and explicit limitations. Both unavailable yield HTTP 503, empty hourly, null timezone and source error statuses. Successful retrievals retain source metadata. No application cache or persistent coordinate storage. Each call contacts both upstream services. Existing query-log protections apply. GET URLs can persist outside the application.
 
 ### Future current estimates
 
 In a separate checkpoint request supported provider current fields with their own validation and valid times. Keep current estimates separate from hourly records, with per-source retrieval metadata, model attribution and an unavailable state. Never promote the first future record to current.
+
+## 3D planning request
+
+POST /api/v1/plans accepts JSON from the existing local origins without credentials. GET routes retain their existing preflight policy. A route wrapper sanitizes validation and unexpected failures and disables caching. The endpoint projects PlanRequest onto Coordinates before calling aggregate once. The existing concurrent providers retain their deadlines and retry policies. Only their geographical timezones determine the planning zone.
+
+After retrieval, the route captures UTC time and calls plan_activity. This uses score_forecast followed by rank_intervals. The explanation service joins selected intervals to measurements by UTC instant and serializes the result without another network call. No planning state is saved. See the [contract](PLANNING_API.md).

@@ -1,0 +1,77 @@
+{
+  "status": "no_clearly_favourable_window",
+  "location_label": "Synthetic example",
+  "timezone": "Asia/Kolkata",
+  "forecast_reference_utc": "2026-12-19T04:25:00Z",
+  "reference_utc": "2026-12-19T04:25:00Z",
+  "weather": {
+    "source": "Synthetic weather",
+    "source_url": "https://example.org/",
+    "attribution": "Synthetic measurements",
+    "status": "available",
+    "retrieved_at_utc": "2026-12-19T04:25:00Z",
+    "timezone": "Asia/Kolkata",
+    "error_status": null,
+    "matched_hours": 24
+  },
+  "air_quality": {
+    "source": "Synthetic air",
+    "source_url": "https://example.org/",
+    "attribution": "Synthetic measurements",
+    "status": "available",
+    "retrieved_at_utc": "2026-12-19T04:25:00Z",
+    "timezone": "Asia/Kolkata",
+    "error_status": null,
+    "matched_hours": 24
+  },
+  "units": {
+    "temperature_c": "°C",
+    "apparent_temperature_c": "°C",
+    "relative_humidity_pct": "%",
+    "wind_speed_kmh": "km/h",
+    "precipitation_probability_pct": "%",
+    "visibility_m": "m",
+    "weather_code": "WMO code",
+    "us_aqi": "US AQI",
+    "pm2_5_ug_m3": "μg/m³",
+    "pm10_ug_m3": "μg/m³"
+  },
+  "rules_version": "riskshield-v1-experimental",
+  "activity": "walking",
+  "duration_minutes": 60,
+  "period": "anytime",
+  "preferences": [
+    "air_quality"
+  ],
+  "primary": null,
+  "alternatives": [],
+  "completeness": "complete",
+  "available_count": 240,
+  "expected_count": 240,
+  "missing_counts": {
+    "temperature_c": 0,
+    "apparent_temperature_c": 0,
+    "relative_humidity_pct": 0,
+    "wind_speed_kmh": 0,
+    "precipitation_probability_pct": 0,
+    "visibility_m": 0,
+    "weather_code": 0,
+    "us_aqi": 0,
+    "pm2_5_ug_m3": 0,
+    "pm10_ug_m3": 0
+  },
+  "safeguard_flags": [
+    "aqi_all_profiles",
+    "aqi_preference"
+  ],
+  "exclusions": {
+    "independent_safeguard": 23
+  },
+  "reason": "independent_safeguard",
+  "explanation": "Environmental safeguards excluded the requested windows. US AQI reached 151 or higher. US AQI exceeded 100 with air quality selected.",
+  "limitations": [
+    "Outdoor model forecasts only. Missing measurements are unknown.",
+    "Experimental outdoor planning score. US AQI categories are separate. Check local advisories.",
+    "Hourly forecasts use start measurements and precipitation probability at the ending boundary."
+  ]
+}

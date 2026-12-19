@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides separate and combined hourly outdoor weather and air-quality forecasts. Scoring and cloud deployment are pending.
+The React development screen checks the FastAPI health endpoint. FastAPI combines hourly weather and air-quality forecasts and ranks outdoor activity windows using RiskShield. See the [planning API](docs/PLANNING_API.md) for the request, full responses and PowerShell checks. The planner UI and cloud deployment are pending.
 
 ## Local verification
 

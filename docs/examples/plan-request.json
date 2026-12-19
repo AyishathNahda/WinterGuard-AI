@@ -1,0 +1,11 @@
+{
+  "latitude": 12.97,
+  "longitude": 77.59,
+  "activity": "walking",
+  "duration_minutes": 60,
+  "period": "anytime",
+  "location_label": "Synthetic example",
+  "preferences": [
+    "air_quality"
+  ]
+}

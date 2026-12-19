@@ -1,0 +1,223 @@
+{
+  "status": "recommended",
+  "location_label": "Synthetic example",
+  "timezone": "Asia/Kolkata",
+  "forecast_reference_utc": "2026-12-19T04:25:00Z",
+  "reference_utc": "2026-12-19T04:25:00Z",
+  "weather": {
+    "source": "Synthetic weather",
+    "source_url": "https://example.org/",
+    "attribution": "Synthetic measurements",
+    "status": "available",
+    "retrieved_at_utc": "2026-12-19T04:25:00Z",
+    "timezone": "Asia/Kolkata",
+    "error_status": null,
+    "matched_hours": 24
+  },
+  "air_quality": {
+    "source": "Synthetic air",
+    "source_url": "https://example.org/",
+    "attribution": "Synthetic measurements",
+    "status": "available",
+    "retrieved_at_utc": "2026-12-19T04:25:00Z",
+    "timezone": "Asia/Kolkata",
+    "error_status": null,
+    "matched_hours": 24
+  },
+  "units": {
+    "temperature_c": "°C",
+    "apparent_temperature_c": "°C",
+    "relative_humidity_pct": "%",
+    "wind_speed_kmh": "km/h",
+    "precipitation_probability_pct": "%",
+    "visibility_m": "m",
+    "weather_code": "WMO code",
+    "us_aqi": "US AQI",
+    "pm2_5_ug_m3": "μg/m³",
+    "pm10_ug_m3": "μg/m³"
+  },
+  "rules_version": "riskshield-v1-experimental",
+  "activity": "walking",
+  "duration_minutes": 60,
+  "period": "anytime",
+  "preferences": [
+    "air_quality"
+  ],
+  "primary": {
+    "start_utc": "2026-12-19T06:30:00Z",
+    "end_utc": "2026-12-19T07:30:00Z",
+    "start_local": "2026-12-19T12:00:00+05:30",
+    "end_local": "2026-12-19T13:00:00+05:30",
+    "score": 21.6725,
+    "mean": 21.6725,
+    "peak": 21.6725,
+    "baseline_mean": 19.25,
+    "overlaps_previous": false,
+    "evidence": [
+      {
+        "start_utc": "2026-12-19T06:30:00Z",
+        "end_utc": "2026-12-19T07:30:00Z",
+        "temperature_c": 11.0,
+        "apparent_temperature_c": -5.0,
+        "relative_humidity_pct": 50.0,
+        "wind_speed_kmh": 20.0,
+        "visibility_m": 6000.0,
+        "start_weather_code": 1,
+        "end_weather_code": 1,
+        "precipitation_probability_pct": 10.0,
+        "us_aqi": 40.0,
+        "us_aqi_category": "Good",
+        "pm2_5_ug_m3": 2.0,
+        "pm10_ug_m3": 5.0,
+        "completeness": "complete",
+        "missing": [],
+        "safeguards": [],
+        "baseline": 19.25,
+        "personalised": 21.6725,
+        "components": [
+          {
+            "component": "air_quality",
+            "selected": true,
+            "score": 20.0,
+            "baseline": 6.0,
+            "adjustment": 2.4225,
+            "total": 8.4225
+          },
+          {
+            "component": "cold",
+            "selected": false,
+            "score": 37.5,
+            "baseline": 11.25,
+            "adjustment": 0.0,
+            "total": 11.25
+          },
+          {
+            "component": "wind",
+            "selected": false,
+            "score": 0.0,
+            "baseline": 0.0,
+            "adjustment": 0.0,
+            "total": 0.0
+          },
+          {
+            "component": "precipitation",
+            "selected": false,
+            "score": 10.0,
+            "baseline": 2.0,
+            "adjustment": 0.0,
+            "total": 2.0
+          }
+        ]
+      }
+    ],
+    "factors": [
+      "2026-12-19T12:00:00+05:30 — Cold contributed 11.25 points, the highest contribution for this hour."
+    ],
+    "preference_effect": "Hourly preference adjustments in points — 12:00 +0530 Air quality +2.42",
+    "comparison": "First eligible window in score and tie-break order."
+  },
+  "alternatives": [
+    {
+      "start_utc": "2026-12-19T04:30:00Z",
+      "end_utc": "2026-12-19T05:30:00Z",
+      "start_local": "2026-12-19T10:00:00+05:30",
+      "end_local": "2026-12-19T11:00:00+05:30",
+      "score": 23.225,
+      "mean": 23.225,
+      "peak": 23.225,
+      "baseline_mean": 17.0,
+      "overlaps_previous": false,
+      "evidence": [
+        {
+          "start_utc": "2026-12-19T04:30:00Z",
+          "end_utc": "2026-12-19T05:30:00Z",
+          "temperature_c": 11.0,
+          "apparent_temperature_c": 10.0,
+          "relative_humidity_pct": 50.0,
+          "wind_speed_kmh": 20.0,
+          "visibility_m": 6000.0,
+          "start_weather_code": 1,
+          "end_weather_code": 1,
+          "precipitation_probability_pct": 10.0,
+          "us_aqi": 100.0,
+          "us_aqi_category": "Moderate",
+          "pm2_5_ug_m3": 2.0,
+          "pm10_ug_m3": 5.0,
+          "completeness": "complete",
+          "missing": [],
+          "safeguards": [],
+          "baseline": 17.0,
+          "personalised": 23.225,
+          "components": [
+            {
+              "component": "air_quality",
+              "selected": true,
+              "score": 50.0,
+              "baseline": 15.0,
+              "adjustment": 6.225,
+              "total": 21.225
+            },
+            {
+              "component": "cold",
+              "selected": false,
+              "score": 0.0,
+              "baseline": 0.0,
+              "adjustment": 0.0,
+              "total": 0.0
+            },
+            {
+              "component": "wind",
+              "selected": false,
+              "score": 0.0,
+              "baseline": 0.0,
+              "adjustment": 0.0,
+              "total": 0.0
+            },
+            {
+              "component": "precipitation",
+              "selected": false,
+              "score": 10.0,
+              "baseline": 2.0,
+              "adjustment": 0.0,
+              "total": 2.0
+            }
+          ]
+        }
+      ],
+      "factors": [
+        "2026-12-19T10:00:00+05:30 — Air quality contributed 21.22 points, the highest contribution for this hour."
+      ],
+      "preference_effect": "Hourly preference adjustments in points — 10:00 +0530 Air quality +6.22",
+      "comparison": "The primary ranks first by lower window concern (21.672 versus 23.225, rounded)."
+    }
+  ],
+  "completeness": "complete",
+  "available_count": 240,
+  "expected_count": 240,
+  "missing_counts": {
+    "temperature_c": 0,
+    "apparent_temperature_c": 0,
+    "relative_humidity_pct": 0,
+    "wind_speed_kmh": 0,
+    "precipitation_probability_pct": 0,
+    "visibility_m": 0,
+    "weather_code": 0,
+    "us_aqi": 0,
+    "pm2_5_ug_m3": 0,
+    "pm10_ug_m3": 0
+  },
+  "safeguard_flags": [
+    "aqi_all_profiles",
+    "aqi_preference"
+  ],
+  "exclusions": {
+    "independent_safeguard": 21
+  },
+  "reason": null,
+  "explanation": "The selected 60-minute window for walking passed all safeguards and ranked first by concern, peak, evidence, baseline and start time.",
+  "limitations": [
+    "Outdoor model forecasts only. Missing measurements are unknown.",
+    "Experimental outdoor planning score. US AQI categories are separate. Check local advisories.",
+    "Hourly forecasts use start measurements and precipitation probability at the ending boundary."
+  ]
+}

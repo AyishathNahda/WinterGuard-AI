@@ -73,7 +73,7 @@ The following product rules prevent passing the interval safeguards, regardless 
 
 An insufficient_data result has no numeric score. Missing start AQI, apparent temperature or wind, missing end precipitation probability, or either missing or unsupported code triggers this outcome. Known safeguards are collected first. Invalid physical values rejected by the underlying Pydantic schema are validation errors. No missing field is imputed or reweighted.
 
-Missing visibility permits a partial numeric score using the remaining indicators but blocks eligibility. Missing contextual temperature, humidity or particulate concentrations produces a labelled partial result without a separate exclusion. A complete score can still be blocked. passes_safeguards is only a prerequisite for future planning. The separate 3C ranking layer applies window rules after this check.
+Missing visibility permits a partial numeric score using the remaining indicators but blocks eligibility. Missing contextual temperature, humidity or particulate concentrations produces a labelled partial result without a separate exclusion. A complete score can still be blocked. passes_safeguards is only a prerequisite for planning. The separate 3C ranking layer applies window rules after this check.
 
 ## Sources and limitations
 
@@ -126,3 +126,9 @@ For n hourly starts and bounded durations, indexing and candidate evaluation tak
 - G. Separate hours with AQI 180, apparent temperature −24 °C and wind 55 km/h produce three independent safeguard exclusions. No window is returned.
 
 From backend run .\.venv\Scripts\python.exe -m pytest tests/test_ranking.py -q -W error. Fixtures are synthetic. No recommendations have been validated as medical or safety advice.
+
+## 3D explanations
+
+The [planning response](PLANNING_API.md) exposes the rules version and the original ranking evidence. For each hour, the largest total component is highlighted (first in rule order on ties). Each selected adjustment is shown separately. Component totals sum to hourly personalised concern. Two-hour recommendations use the existing mean and peak blend, so adding two hours of points does not give the window score. Alternative comparisons identify the first differing ranking criterion. The overlap flag captures the selection policy.
+
+In the synthetic example, 10:00 local has AQI 100 and baseline 17. Noon has AQI 40 and baseline 19.25. Selecting air quality adds 6.225 and 2.4225 points respectively. Noon wins 21.6725 to 23.225. With AQI 180 throughout, every candidate trips the universal AQI safeguard. These are experimental comparisons of forecast conditions. They provide no safety assurance.

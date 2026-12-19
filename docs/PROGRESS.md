@@ -99,3 +99,11 @@ Inspected the approved 3B diff and new files, checked for secrets and pushed 5c7
 
 Added backend/app/riskshield/ranking.py and backend/tests/test_ranking.py. Updated RISK_ENGINE.md, PROJECT_PLAN.md and AI_TOOL_DISCLOSURE.md. The initial test run exposed outdated Example D expectations and a time-period classification issue. Preserved the 3B AQI exclusion, added a separate preference-only reversal and corrected the period outcome. Final backend python -m pip check found no broken requirements. python -m pytest -q -W error --tb=short passed 252 tests in 4.65 seconds (205 previous and 47 new). Independently ran synthetic examples D and G through the local module. No changes to the scoring engine, HTTP API, dependencies, frontend or infrastructure. 3C remains uncommitted.
 The owner subsequently confirmed independent verification and approved 3C for publication.
+
+## December 19, 2026 - Checkpoint 3D
+
+Reviewed tracked and untracked 3C files, checked staged content and published 3de4938a0a52ded8fc7e6970a043b3ceecfa513c. Local HEAD and GitHub main matched.
+
+Added POST /api/v1/plans, typed responses, deterministic explanations and local POST preflight. Existing 3B and 3C algorithms are unchanged. The first test run exposed an incorrect timeout test assumption. Provider errors have separate status metadata while route timeouts return 504. Final Windows virtual environment pip check found no broken requirements. python -m pytest -q -W error --tb=short passed 286 tests in 5.89 seconds including 34 new cases.
+
+Local Uvicorn port 7580 at 07:48:55-57 UTC returned HTTP 200 for Swagger and all four city plans. Each forecast had 240/240 values. A 60-minute walk anytime with air quality and cold selected produced two alternatives per recommendation. Local starts and scores were Bengaluru 14:00 +05:30 (17.8999875), London 11:00 UTC (13.868096875), Helsinki 10:00 +02:00 (26.2648). Doha had 23 AQI exclusions and no window. No submitted latitude values or preference keys appeared in captured server logs. The temporary server was stopped. No 3D commit, push, frontend or AWS changes. The owner subsequently confirmed all 286 tests and live planning API verification and approved 3D.

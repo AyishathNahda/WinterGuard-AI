@@ -1,0 +1,734 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WinterGuard AI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/plans": {
+      "post": {
+        "tags": [
+          "Activity planning"
+        ],
+        "summary": "Create Plan",
+        "description": "Rank outdoor windows using the forecast location's timezone and server clock.",
+        "operationId": "create_plan_api_v1_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required forecast provider unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Activity": {
+        "type": "string",
+        "enum": [
+          "walking",
+          "outdoor_exercise",
+          "errands",
+          "commuting",
+          "other"
+        ],
+        "title": "Activity"
+      },
+      "Component": {
+        "properties": {
+          "component": {
+            "$ref": "#/components/schemas/Preference"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          },
+          "adjustment": {
+            "type": "number",
+            "title": "Adjustment"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "component",
+          "selected",
+          "score",
+          "baseline",
+          "adjustment",
+          "total"
+        ],
+        "title": "Component"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorDetail"
+      },
+      "Evidence": {
+        "properties": {
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "apparent_temperature_c": {
+            "type": "number",
+            "title": "Apparent Temperature C"
+          },
+          "relative_humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Humidity Pct"
+          },
+          "wind_speed_kmh": {
+            "type": "number",
+            "title": "Wind Speed Kmh"
+          },
+          "visibility_m": {
+            "type": "number",
+            "title": "Visibility M"
+          },
+          "start_weather_code": {
+            "type": "integer",
+            "title": "Start Weather Code"
+          },
+          "end_weather_code": {
+            "type": "integer",
+            "title": "End Weather Code"
+          },
+          "precipitation_probability_pct": {
+            "type": "number",
+            "title": "Precipitation Probability Pct"
+          },
+          "us_aqi": {
+            "type": "number",
+            "title": "Us Aqi"
+          },
+          "us_aqi_category": {
+            "type": "string",
+            "title": "Us Aqi Category"
+          },
+          "pm2_5_ug_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm2 5 Ug M3"
+          },
+          "pm10_ug_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm10 Ug M3"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Completeness"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "safeguards": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Safeguards"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          },
+          "personalised": {
+            "type": "number",
+            "title": "Personalised"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            },
+            "type": "array",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_utc",
+          "end_utc",
+          "temperature_c",
+          "apparent_temperature_c",
+          "relative_humidity_pct",
+          "wind_speed_kmh",
+          "visibility_m",
+          "start_weather_code",
+          "end_weather_code",
+          "precipitation_probability_pct",
+          "us_aqi",
+          "us_aqi_category",
+          "pm2_5_ug_m3",
+          "pm10_ug_m3",
+          "completeness",
+          "missing",
+          "safeguards",
+          "baseline",
+          "personalised",
+          "components"
+        ],
+        "title": "Evidence"
+      },
+      "Period": {
+        "type": "string",
+        "enum": [
+          "morning",
+          "afternoon",
+          "evening",
+          "anytime"
+        ],
+        "title": "Period"
+      },
+      "PlanRequest": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "location_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Label"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/Activity"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              60,
+              120
+            ],
+            "title": "Duration Minutes"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "preferences": {
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "type": "array",
+            "title": "Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "activity",
+          "duration_minutes",
+          "period"
+        ],
+        "title": "PlanRequest"
+      },
+      "PlanResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "no_clearly_favourable_window",
+              "provider_unavailable"
+            ],
+            "title": "Status"
+          },
+          "location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Label"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "forecast_reference_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Forecast Reference Utc"
+          },
+          "reference_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reference Utc"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "air_quality": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Units"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/Activity"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              60,
+              120
+            ],
+            "title": "Duration Minutes"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "preferences": {
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "type": "array",
+            "title": "Preferences"
+          },
+          "primary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Alternatives"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "insufficient"
+            ],
+            "title": "Completeness"
+          },
+          "available_count": {
+            "type": "integer",
+            "title": "Available Count"
+          },
+          "expected_count": {
+            "type": "integer",
+            "title": "Expected Count"
+          },
+          "missing_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Missing Counts"
+          },
+          "safeguard_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Safeguard Flags"
+          },
+          "exclusions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "object",
+            "title": "Exclusions"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "location_label",
+          "timezone",
+          "forecast_reference_utc",
+          "reference_utc",
+          "weather",
+          "air_quality",
+          "units",
+          "rules_version",
+          "activity",
+          "duration_minutes",
+          "period",
+          "preferences",
+          "primary",
+          "alternatives",
+          "completeness",
+          "available_count",
+          "expected_count",
+          "missing_counts",
+          "safeguard_flags",
+          "exclusions",
+          "reason",
+          "explanation",
+          "limitations"
+        ],
+        "title": "PlanResponse"
+      },
+      "Preference": {
+        "type": "string",
+        "enum": [
+          "air_quality",
+          "cold",
+          "wind",
+          "precipitation"
+        ],
+        "title": "Preference"
+      },
+      "Reason": {
+        "type": "string",
+        "enum": [
+          "insufficient_forecast_evidence",
+          "independent_safeguard",
+          "elevated_environmental_concern",
+          "no_valid_window_in_period"
+        ],
+        "title": "Reason"
+      },
+      "Recommendation": {
+        "properties": {
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "start_local": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Local"
+          },
+          "end_local": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Local"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "peak": {
+            "type": "number",
+            "title": "Peak"
+          },
+          "baseline_mean": {
+            "type": "number",
+            "title": "Baseline Mean"
+          },
+          "overlaps_previous": {
+            "type": "boolean",
+            "title": "Overlaps Previous"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Factors"
+          },
+          "preference_effect": {
+            "type": "string",
+            "title": "Preference Effect"
+          },
+          "comparison": {
+            "type": "string",
+            "title": "Comparison"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_utc",
+          "end_utc",
+          "start_local",
+          "end_local",
+          "score",
+          "mean",
+          "peak",
+          "baseline_mean",
+          "overlaps_previous",
+          "evidence",
+          "factors",
+          "preference_effect",
+          "comparison"
+        ],
+        "title": "Recommendation"
+      },
+      "Source": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "default": "available"
+          },
+          "retrieved_at_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At Utc"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "error_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Status"
+          },
+          "matched_hours": {
+            "type": "integer",
+            "title": "Matched Hours",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "source_url",
+          "attribution"
+        ],
+        "title": "Source"
+      }
+    }
+  }
+}
