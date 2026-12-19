@@ -18,3 +18,5 @@ December 19, 2026. The owner approved the 3A mathematical design with policy ref
 December 19, 2026. Codex implemented 3C interval ranking and synthetic tests, ran regressions and checked example outputs. The owner independently verified and approved 3C.
 
 December 19, 2026. Codex integrated the planning endpoint, wrote deterministic explanations and synthetic tests, generated examples and checked four live public city forecasts. The endpoint uses no generative AI. The owner independently verified all 286 tests and the live API and approved 3D.
+
+December 19, 2026. Codex implemented the 4A React preview, original SVG illustrations and icons, and responsive CSS. It ran local browser layout and interaction checks. The owner approved the design with removal of the public service check. Codex applied that correction.

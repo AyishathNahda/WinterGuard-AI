@@ -1,56 +1,59 @@
-import { useEffect, useState } from 'react'
-import { getHealth, type HealthResponse } from './api'
+import { useRef } from 'react'
+import { Alpine } from './Alpine'
+import { Icon } from './Icon'
+import { Conditions, Outlook } from './Overview'
+import { Planner } from './Planner'
 
-type Connection =
-  | { state: 'loading' }
-  | { state: 'connected'; health: HealthResponse }
-  | { state: 'disconnected'; message: string }
+function Header() {
+  const help = useRef<HTMLDialogElement>(null)
+  return <header>
+    <div className="wrap bar">
+      <div className="brand">
+        <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true">
+          <path fill="#00796f" d="M20 0 39 7v12q0 15-19 25Q1 34 1 19V7Z"/>
+          <path fill="#103650" d="M20 0 1 7v12q0 15 19 25Z"/>
+          <g stroke="white" strokeWidth="2" strokeLinecap="round" fill="none">
+            {[0,60,120].map(angle => <path key={angle} transform={`rotate(${angle} 20 20)`}
+              d="M20 7v26M16 10l4 4 4-4M16 30l4-4 4 4"/>)}
+          </g>
+        </svg>
+        <span>WinterGuard <b>AI</b></span>
+      </div>
+      <button className="location" disabled aria-label="Change location unavailable in preview. No location set." title="Location selection is unavailable in preview">
+        <Icon name="pin"/>No location set<Icon name="lock" size={17}/>
+      </button>
+      <button className="help" onClick={() => help.current?.showModal()}><Icon name="help"/>How it works</button>
+    </div>
+    <dialog ref={help} aria-labelledby="guide">
+      <div className="flex items-center justify-between"><h2 id="guide">How it works</h2>
+        <button onClick={() => help.current?.close()} aria-label="Close guide"><Icon name="close"/></button>
+      </div>
+      <p>Try the planner by choosing an activity, duration and time of day. Select conditions you want RiskShield to give extra weight.</p>
+      <p>RiskShield compares hourly forecasts. Lower scores mean less environmental concern. A window can still be excluded for severe conditions or missing evidence.</p>
+      <p>This preview keeps your choices on this page. Location selection, live readings and plan generation are unavailable.</p>
+    </dialog>
+  </header>
+}
 
 export default function App() {
-  const [attempt, setAttempt] = useState(0)
-  const [connection, setConnection] = useState<Connection>({ state: 'loading' })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getHealth(controller.signal).then(
-      health => {
-        if (!controller.signal.aborted) setConnection({ state: 'connected', health })
-      },
-      error => {
-        if (!controller.signal.aborted) setConnection({
-          state: 'disconnected',
-          message: error instanceof Error ? error.message : 'Connection check failed.',
-        })
-      },
-    )
-    return () => controller.abort()
-  }, [attempt])
-
-  const pending = connection.state === 'loading'
-  return (
-    <main className="grid min-h-dvh place-items-center bg-slate-50 px-6 text-slate-900">
-      <div className="w-full max-w-md border-l-4 border-teal-700 pl-5">
-        <p className="text-sm font-semibold tracking-widest text-teal-800 uppercase">
-          Development · 1C
-        </p>
-        <h1 className="my-3 text-4xl font-bold tracking-tight sm:text-5xl">WinterGuard AI</h1>
-        <h2 className="mt-6 font-semibold">Backend connection</h2>
-        <div role="status" className="mt-1 min-h-14 text-slate-700">
-          {pending && (attempt ? 'Checking again…' : 'Checking connection…')}
-          {connection.state === 'connected' && (
-            <p><strong className="text-teal-800">Connected</strong> · {connection.health.name} v{connection.health.version}</p>
-          )}
-          {connection.state === 'disconnected' && (
-            <p><strong className="text-red-800">Disconnected</strong> · {connection.message}</p>
-          )}
+  return <>
+    <Header/>
+    <main className="wrap">
+      <div className="hero">
+        <Alpine/>
+        <div><h1>Plan your time outdoors</h1>
+          <p>Personalise your outing around winter weather, air quality and what matters to you.</p>
         </div>
-        <button type="button" disabled={pending} onClick={() => {
-          setConnection({ state: 'loading' })
-          setAttempt(n => n + 1)
-        }} className="mt-4 rounded-lg bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800 disabled:opacity-60">
-          {pending ? 'Checking…' : connection.state === 'connected' ? 'Check again' : 'Retry'}
-        </button>
+      </div>
+      <div className="layout">
+        <Planner/>
+        <div className="flex flex-col gap-6"><Conditions/><Outlook outcome={{ kind: 'empty' }}/></div>
       </div>
     </main>
-  )
+    <footer className="wrap">
+      <p>RiskShield is an experimental environmental comparison score. It cannot guarantee safety.</p>
+      <p>This preview uses no location data and saves no preferences.</p>
+      <p>Forecast sources for the planner · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </footer>
+  </>
 }

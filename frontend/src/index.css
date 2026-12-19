@@ -1,1 +1,135 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #102e49;
+  --color-muted: #486277;
+  --color-teal: #006f69;
+  --color-line: #d5e1eb;
+  --color-active: #e6f7f4;
+}
+body { background:#f3f8fc; color:var(--color-ink); font-family:"Segoe UI",system-ui,sans-serif; line-height:1.5 }
+.wrap {width:min(1180px,92%); margin:auto}
+header {background:white; border-bottom:1px solid var(--color-line)}
+.bar,.brand,button,h2,.freshness,dt {display:flex; align-items:center; gap:.6rem}
+.bar {min-height:80px; gap:28px}
+.brand {font-weight:750; font-size:1.55rem; letter-spacing:-.045em; margin-right:auto}
+b,h2 svg,.textButton,.help svg,dt svg,.location svg:first-child,a {color:var(--color-teal)}
+button,summary {cursor:pointer; min-height:44px; font-weight:600}
+button {justify-content:center; gap:.45rem}
+button:disabled {cursor:not-allowed}
+button:enabled:hover,summary:hover,a:hover {text-decoration:underline}
+.location {border:1px solid var(--color-line); padding:0 16px; border-radius:12px; color:var(--color-muted); background:#f8fbfd}
+.location svg:last-child {margin-left:8px}
+.hero {background:#e3f3fb; margin:28px 0 24px; position:relative; overflow:hidden; isolation:isolate; border-radius:22px; display:flex; align-items:center; min-height:202px; padding:32px 3.4%}
+.alpine {position:absolute; height:100%; width:auto; max-width:none; right:0; top:0; z-index:-1}
+h1 {font-size:clamp(2rem,3.25vw,2.75rem); font-weight:740; line-height:1.14; letter-spacing:-.045em}
+.hero p {font-size:1.15rem; margin-top:12px; max-width:465px; color:#314f67}
+.layout {display:grid; grid-template-columns:1.48fr 1fr; gap:24px}
+.panel,dialog {border:1px solid #dae5ee; border-radius:20px; box-shadow:0 4px 14px #234b6a08; background:white; padding:26px 28px}
+h2 {font-size:1.4rem; font-weight:700; letter-spacing:-.03em; line-height:1.25}
+svg {flex-shrink:0}
+.textButton {font-size:.95rem; margin-block:-7px}
+fieldset {margin-top:24px; min-width:0}
+legend {font-weight:650; font-size:1.06rem}
+legend span {font-size:.9rem; margin-left:10px; color:var(--color-muted); font-weight:400}
+.choices {margin-top:10px; display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:10px}
+.choices label {position:relative; border:1px solid #9caebf; cursor:pointer; min-height:50px; display:flex; align-items:center; justify-content:center; text-align:center; gap:7px; border-radius:12px; padding:9px 4px; font-weight:550; line-height:1.25}
+.activity label {flex-direction:column; min-height:110px; font-size:.965rem; gap:9px}
+.activity label>svg {color:#3a5874}
+label:hover {background:#f4f9fc; border-color:#648399}
+label:has(:checked) {color:var(--color-teal); background:var(--color-active); border-color:currentColor; box-shadow:inset 0 0 0 1px}
+.activity label:has(:checked)>svg {color:inherit}
+label input {position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer}
+:focus-visible,label:has(:focus-visible) {outline:3px solid #1759bb; outline-offset:3px}
+.tick {display:none; border-radius:50%; background:var(--color-teal); color:white; width:18px; height:18px; align-items:center; justify-content:center}
+.tick svg {stroke-width:3}
+.activity :checked~.tick {position:absolute; right:7px; top:7px; display:flex}
+.preferences p,.conditions p,footer,.empty p,#preview,.freshness,dialog p {color:var(--color-muted)}
+.preferences p,.conditions p {margin:6px 0 12px}
+.preferences .choices {grid-template-columns:1fr 1fr; grid-auto-flow:row}
+.preferences label {padding:10px 15px; justify-content:flex-start; gap:10px}
+.preferences .tick {display:flex; border-radius:5px; background:white; border:1.5px solid #829aab; margin-left:auto}
+.preferences :checked~.tick {background:var(--color-teal); border-color:transparent}
+.generate {width:100%; min-height:54px; margin-top:26px; background:#476d76; color:white; border-radius:12px; font-size:1.08rem}
+#preview {margin-top:10px; text-align:center; font-size:.94rem}
+.metrics {display:grid; grid-template-columns:repeat(3,1fr); margin-top:20px; row-gap:22px}
+.metrics div {text-align:center; border-left:1px solid var(--color-line)}
+.metrics div:nth-child(3n+1) {border:0}
+dt {color:var(--color-muted); flex-direction:column; gap:6px; font-weight:500}
+dt svg {width:24px; height:24px}
+dd {font-size:1.25rem; font-weight:650; margin-top:3px}
+.freshness {font-size:.94rem; border-top:1px solid var(--color-line); padding-top:14px; margin-top:20px}
+.outlook {flex:1; display:flex; flex-direction:column; gap:14px}
+.empty {margin:auto; text-align:center; padding-block:6px}
+.empty svg {margin:auto}
+h3 {font-weight:650; font-size:1.15rem; margin:14px 0 6px; letter-spacing:-.02em}
+.warning {color:#914600}
+footer.wrap {margin-block:28px; line-height:1.8; font-size:.94rem}
+a,footer button {text-decoration:underline}
+summary {padding-block:10px}
+dialog {margin:auto; width:min(500px,92%); color:inherit}
+dialog::backdrop {background:#09284366}
+dialog button {width:44px}
+dialog p {margin-top:14px}
+@media(max-width:1150px) {
+  .layout {grid-template-columns:1.38fr 1fr; gap:18px}
+  .panel {padding:22px 18px}
+  .choices {gap:7px}
+  .period label {flex-direction:column}
+  .hero p {max-width:38vw}
+  .alpine {right:-55px}
+}
+@media(max-width:1020px) {
+  .layout {grid-template-columns:1fr}
+  .layout>div {display:grid; grid-template-columns:1.1fr 1fr; gap:18px}
+  .period label {flex-direction:row}
+  .alpine {height:auto; width:76%; top:auto; bottom:0; right:0; mask-image:linear-gradient(transparent,#000 32%)}
+  .hero p {font-size:1rem}
+  .hero {min-height:174px}
+  .bar {gap:18px}
+}
+@media(max-width:800px) {
+  .layout>div {grid-template-columns:1fr}
+  .bar {flex-wrap:wrap; gap:8px; padding-block:12px}
+  .brand {font-size:1.28rem}
+  .brand svg {width:33px}
+  .help {font-size:.94rem}
+  .period label {flex-direction:column}
+  .hero {padding:22px 22px 22vw; margin:18px 0}
+  .alpine {width:110%; mask-image:linear-gradient(transparent,#000 39%)}
+  .hero p {max-width:75%; margin-top:7px}
+}
+@media(max-width:640px) {
+  .location {order:3; width:100%; justify-content:flex-start; padding-inline:10px; font-size:.96rem}
+  .location svg:last-child {margin-left:auto}
+  .panel,.hero {border-radius:16px}
+  .hero {padding:20px 18px 30vw}
+  .hero p {max-width:none}
+  h1 {font-size:clamp(1.66rem,6.6vw,2rem)}
+  h2 {font-size:1.22rem; gap:7px}
+  .alpine {width:138%; right:-4%}
+  .activity .choices,.period .choices {grid-auto-flow:row; grid-template-columns:1fr 1fr; gap:10px}
+  .activity label,.period label {flex-direction:row; justify-content:flex-start; text-align:left; gap:8px; min-height:56px; padding:8px 10px}
+  .activity label:last-child {grid-column:span 2}
+  .activity label>svg {width:23px}
+  .activity :checked~.tick {display:none}
+  .preferences label {padding:10px; gap:6px}
+  .preferences label>svg {display:none}
+  .metrics {grid-template-columns:repeat(2,1fr)}
+  .metrics div:nth-child(n) {border:0}
+  .metrics div:nth-child(even) {border-left:1px solid var(--color-line)}
+  .bar .help {gap:4px}
+  .planner .textButton {font-size:.9rem}
+}
+@media(max-width:400px) {
+  .brand {font-size:1.1rem; gap:4px}
+  .help {font-size:.88rem}
+  .panel {padding:18px 12px}
+  .activity label,.period label {padding-inline:6px; font-size:.97rem; gap:4px}
+  .preferences .choices {grid-template-columns:1fr}
+  .preferences label>svg {display:block}
+}
+@media(forced-colors:active) {
+  label:has(:checked) {outline:2px solid Highlight}
+  label:has(:focus-visible) {outline:3px dashed CanvasText}
+}
