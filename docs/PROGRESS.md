@@ -85,3 +85,10 @@ Added backend/app/environment.py, forecast_service.py, forecast_routes.py and ba
 
 No 2D staging, commit or push. No current estimates, scoring, frontend, persistence or AWS changes.
 Final recheck after adding a mixed-offset regression case: 118 passed in 4.43 seconds (20 new). Repeated all four live checks at 13:46 UTC on the final code. All four returned HTTP 200 with 240/240 measurements and all 96 rows matched both standalone endpoints. London first temperature updated to 10.2 °C. No raw coordinate parameters appeared in captured access logs.
+
+## December 19, 2026 · Checkpoint 3B
+
+The owner approved 3A with refined AQI, visibility, evidence and safeguard rules. Added backend/app/riskshield modules for versioned rules, results, components, safeguards and scoring. Added backend/tests/test_riskshield.py and docs/RISK_ENGINE.md. The package consumes 24 existing boundary records as 23 UTC intervals. No forecast API changes.
+
+Windows backend virtual environment checks using python -m pip check found no broken requirements. Final python -m pytest -q -W error passed 205 tests in 4.50 seconds, including 87 new synthetic cases. The separate examples_abc run passed four cases in 0.24 seconds. No live network forecasts or human verification claimed for 3B. No ranking, planning endpoint, frontend, cloud changes, commit or push.
+The owner subsequently confirmed independent verification and approved checkpoint 3B for publication.
