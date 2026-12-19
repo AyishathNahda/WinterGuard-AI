@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from .air_quality_routes import air_router
 from .config import Settings
+from .forecast_routes import forecast_router
 from .location_routes import router
 from .weather_routes import weather_router, protect_logs
 
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(router)
     api.include_router(weather_router)
     api.include_router(air_router)
+    api.include_router(forecast_router)
     return api
 
 

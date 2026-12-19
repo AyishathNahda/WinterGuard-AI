@@ -35,11 +35,20 @@ class WeatherProvider(Protocol):
     source_url: str
 
 
-async def forecast(point: Coordinates, provider: WeatherProvider) -> Forecast:
+async def retrieve(point: Coordinates, provider: WeatherProvider) -> tuple[str, list[Hour], datetime]:
+    """Validate the source before applying a standalone or shared time window."""
     try:
         zone, rows = await provider.fetch(point)
         retrieved = datetime.now(UTC)
         ZoneInfo(zone)
+        return zone, rows, retrieved
+    except (ValueError, ZoneInfoNotFoundError, OverflowError, OSError):
+        raise ProviderError(502, "Invalid forecast source data.") from None
+
+
+async def forecast(point: Coordinates, provider: WeatherProvider) -> Forecast:
+    try:
+        zone, rows, retrieved = await retrieve(point, provider)
         step = timedelta(hours=1)
         if any(b.time_utc - a.time_utc != step for a, b in zip(rows, rows[1:])):
             raise ValueError

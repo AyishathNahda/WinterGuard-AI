@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides separate hourly outdoor weather and air-quality forecasts. Scoring and cloud deployment are pending.
+The React development screen checks the FastAPI health endpoint. The planned product will compare outdoor activity windows using winter forecasts and environmental preferences. The backend provides separate and combined hourly outdoor weather and air-quality forecasts. Scoring and cloud deployment are pending.
 
 ## Local verification
 
@@ -103,6 +103,31 @@ $air.hourly.Count
 $air.hourly | Select-Object -First 3
 ```
 
-Expect 24 consecutive upcoming hourly timestamps in UTC. Each record has time_utc, us_aqi (US index points), pm2_5_ug_m3 and pm10_ug_m3 (μg/m³). The standard is US AQI in all countries. Null means unavailable. These are outdoor model forecasts. Current readings and aggregation are pending. GET URLs may persist in browser history or proxy logs.
+Expect 24 consecutive upcoming hourly timestamps in UTC. Each record has time_utc, us_aqi (US index points), pm2_5_ug_m3 and pm10_ug_m3 (μg/m³). The standard is US AQI in all countries. Null means unavailable. These are outdoor model forecasts. Current readings are pending. See the combined endpoint below. GET URLs may persist in browser history or proxy logs.
 
 Air quality forecasts by [CAMS ENSEMBLE and CAMS Global](https://atmosphere.copernicus.eu/) via [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). See [attribution and processing](THIRD_PARTY_NOTICES.md).
+
+## Combined forecast · 2D
+
+Restart the project backend after checking that the intended port is free. An older server can continue to serve a stale OpenAPI schema. From the repository root run in PowerShell
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q -W error
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Use another terminal and public Doha city coordinates.
+
+```powershell
+$f = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/forecast?latitude=25.29&longitude=51.53'
+$f | Select-Object reference_utc,timezone,completeness,complete_hours,available_count,expected_count
+$f.weather
+$f.air_quality
+$f.units
+$f.limitations
+$f.hourly.Count
+$f.hourly | Select-Object -First 1
+```
+
+GET /api/v1/forecast requires latitude (−90 to 90) and longitude (−180 to 180) only. Read completeness and both provider statuses even on HTTP 200. A response can have 24 timestamps with missing values. The 10 fields per hour use the weather and air-quality units above. Null means unknown. HTTP 422 indicates invalid coordinates. HTTP 503 returns the same metadata with no hours when neither source supplies a usable series. Current conditions, scoring and recommendations remain out of scope. See [architecture](docs/ARCHITECTURE.md) and [credits](THIRD_PARTY_NOTICES.md).

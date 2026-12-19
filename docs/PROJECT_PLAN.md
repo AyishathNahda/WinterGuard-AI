@@ -7,7 +7,7 @@ Help older adults, caregivers and other users compare outdoor activity windows u
 - 0 completed. Reviewed scope and local environment.
 - 1A approved frontend foundation. Verify React rendering, Tailwind styles, strict TypeScript, ESLint and production build.
 - 1B manually verified and approved. 1C approved after owner verification of a successful connection.
-- 2A approved and published. 2B weather approved and published. 2C standalone air quality implemented, pending review. 2D UTC alignment awaits approval.
+- 2A approved and published. 2B weather approved and published. 2C air quality approved and published. 2D exact UTC aggregation tested locally, pending owner review.
 - 3 pending. Approve scoring examples before implementing deterministic scoring, contiguous window ranking, explanations and no-favourable-window handling.
 - 4 pending. Accessible mobile and desktop planner, timeline and comparison with tested live and failure paths.
 - 5 optional. Consider Bedrock only after the core journey works.

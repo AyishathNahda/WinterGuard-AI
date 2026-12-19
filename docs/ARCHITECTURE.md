@@ -57,3 +57,21 @@ The shared transport retries network failures, timeouts and 5xx once after 200 m
 ### Timing evidence for 2D
 
 On December 18, 2026 the air and weather timestamp sets shared 24 exact UTC instants in each of four live city checks. Both India cities used :30 UTC, Doha and London :00 UTC. Future requests can straddle a boundary or have different coverage. Compare exact timestamp keys, never round or pair by index. Preserve missingness and independent retrieval metadata. No aggregation is implemented.
+
+## Combined environmental forecast · 2D
+
+The /api/v1/forecast route injects both existing providers and validates direct coordinates. forecast_service.aggregate captures one UTC reference before launching both service retrievals. Each service validates its own raw rows and zone and records its own retrieval time before standalone filtering. No loopback requests occur. The standalone endpoints retain their own strict windows.
+
+asyncio.wait gives both tasks one eight-second budget. The shared transport retains its three-second operation timeouts and one bounded retry for transient failures. On deadline, unfinished jobs are cancelled and drained with gather before closing clients. ProviderError becomes per-source metadata. Unexpected programming exceptions propagate. Parent cancellation also cancels and drains both jobs. A cancelled coroutine differs from a client disconnect, which may not cancel the server handler.
+
+### Horizon and coverage
+
+environment.combine takes typed data and a reference, independent of HTTP. It indexes each series by exact UTC instant. Duplicates, inconsistent hourly cadence within a source or no overlap with the next 24 hours invalidate that source. Whole-hour gaps are retained as missing observations. Use weather's cadence when available, otherwise air quality's. For anchor t and reference r, start = r + ((t − r) modulo one hour). This yields the first grid timestamp at or after r. Look up start plus 0 through 23 hours. Never round input times, interpolate or use array positions. A source on a different minute offset can have zero matches even if reachable. Local DST skips and repeated times never change the UTC keys. If valid zones disagree retain both, flag partial coverage and use the weather zone provisionally.
+
+For n weather records, m air records and h output slots, expected time and space are O(n + m + h), with h = 24 and ten fields per slot. available_count includes zero and excludes null. All ten fields, including optional ones, count toward completeness. Per hour, ten present means complete, one through nine partial, none insufficient. At forecast level 240 fields and consistent zones mean complete, zero fields insufficient, otherwise partial. This metric describes coverage only. Future scoring must determine required inputs independently. Provider matched_hours counts timestamp matches even when a value is null.
+
+One unavailable source leaves the other intact with HTTP 200 and explicit limitations. Both unavailable yield HTTP 503, empty hourly, null timezone and source error statuses. Successful retrievals retain source metadata. No application cache or persistent coordinate storage. Each call contacts both upstream services. Existing query-log protections apply. GET URLs can persist outside the application.
+
+### Future current estimates
+
+In a separate checkpoint request supported provider current fields with their own validation and valid times. Keep current estimates separate from hourly records, with per-source retrieval metadata, model attribution and an unavailable state. Never promote the first future record to current.

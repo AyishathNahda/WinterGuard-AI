@@ -72,3 +72,16 @@ After reviewing 16 staged files and scanning for secrets, committed and pushed a
 - Live public city sample retrieved December 18 at 13:20:35–39 UTC. First forecast values are US AQI, PM2.5 and PM10, with concentrations in μg/m³. Bengaluru 95 / 27.2 / 29.3 and New Delhi 161 / 73.1 / 74.7 at 13:30 UTC. Doha 146 / 41.4 / 154.1 and London 23 / 3.6 / 9.4 at 14:00 UTC. All 24 timestamps matched each city's separate weather set in this run.
 - Current outdoor conditions need a separate label and data source on the future dashboard. No merged data, scores, interface changes or AWS resources. 2C is uncommitted and awaits review.
 The owner approved 2C and identified an older backend process and port conflict as the cause of the local air-quality API issue. No additional manual test results were reported.
+
+## December 18, 2026 · Checkpoint 2D
+
+Reviewed 11 staged 2C files, scanned for credential patterns, committed and pushed only 2C. Local and remote main matched 9930573db4de98853b0805cd8bbd2e440e1c5cf6.
+
+Added backend/app/environment.py, forecast_service.py, forecast_routes.py and backend/tests/test_environment.py. Updated weather.py and air_quality.py for common pre-window retrieval, main.py for routing, README, plan, architecture, notices and disclosure.
+
+- python -m pip check found no broken requirements. python -m pytest -q -W error passed 117 tests in 4.51 seconds, including 19 new deterministic cases.
+- Temporary local Uvicorn on 8012 verified health, schema and four combined city forecasts. HTTP 200, complete 240/240 for each. Compared each field against separate endpoint responses keyed by exact UTC timestamps. All 96 rows matched both sources. Four forecast access entries contained no coordinate query parameters. Server stopped.
+- Live December 18 at 13:44 UTC. First timestamps Bengaluru and New Delhi 14:30 UTC, Doha and London 14:00 UTC. First temperatures and US AQI respectively 23.5/95, 13.4/160, 21.6/146 and 10.1/23. These are future model values. Live run preceded a final guard rejecting mixed minute offsets within one provider. Automated suite ran after that edit.
+
+No 2D staging, commit or push. No current estimates, scoring, frontend, persistence or AWS changes.
+Final recheck after adding a mixed-offset regression case: 118 passed in 4.43 seconds (20 new). Repeated all four live checks at 13:46 UTC on the final code. All four returned HTTP 200 with 240/240 measurements and all 96 rows matched both standalone endpoints. London first temperature updated to 10.2 °C. No raw coordinate parameters appeared in captured access logs.
