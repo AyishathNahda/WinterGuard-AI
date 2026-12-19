@@ -13,29 +13,38 @@ function isHealth(value: unknown): value is HealthResponse {
     && 'status' in value && value.status === 'ok'
 }
 
-async function requestJson<T>(
+export class RequestFailure extends Error {
+  status: number
+  constructor(status: number) { super('Request failed'); this.status = status }
+}
+
+export async function requestJson<T>(
   path: string,
   validate: (value: unknown) => value is T,
   body: string | undefined,
   signal: AbortSignal,
+  structuredError?: number,
 ): Promise<T> {
   const controller = new AbortController()
   const cancel = () => controller.abort()
   signal.throwIfAborted()
   signal.addEventListener('abort', cancel, { once: true })
   const timer = setTimeout(cancel, 10500)
+  let responseStatus: number | undefined
   try {
     const response = await fetch(baseUrl + path, {
       ...(body ? { method: 'POST', body, headers: { 'Content-Type': 'application/json' } } : {}),
       signal: controller.signal, cache: 'no-store', credentials: 'omit',
     })
-    if (!response.ok) throw new Error(`Server returned HTTP ${response.status}.`)
+    if (!response.ok && response.status !== structuredError) throw new RequestFailure(response.status)
+    if (!response.ok) responseStatus = response.status
     const data: unknown = await response.json()
     if (!validate(data)) throw new SyntaxError()
+    if (structuredError && record(data) && (data.status === 'provider_unavailable') !== !response.ok) throw new SyntaxError()
     return data
   } catch (error) {
-    if (controller.signal.aborted) throw new Error('The request timed out after 10.5 seconds.', { cause: error })
-    if (error instanceof SyntaxError) throw new Error('Unexpected response from the backend.', { cause: error })
+    if (controller.signal.aborted) throw new RequestFailure(504)
+    if (error instanceof SyntaxError) throw new RequestFailure(responseStatus ?? 502)
     if (error instanceof TypeError) throw new Error('Could not reach the backend. Check that FastAPI is running.', { cause: error })
     throw error
   } finally {
@@ -46,14 +55,14 @@ async function requestJson<T>(
 
 export const getHealth = (signal: AbortSignal) => requestJson('/health', isHealth, undefined, signal)
 export type Point = { latitude: number, longitude: number }
-export type City = Point & { id: number, name: string, region: string | null, country: string | null, country_code: string | null }
+export type City = Point & { feature_code?: string | null, city_alternative?: boolean, id: number, name: string, region: string | null, country: string | null, country_code: string | null }
 type Source = { time_utc: string | null, timezone: string | null }
 const readings = ['temperature_c', 'apparent_temperature_c', 'relative_humidity_pct', 'wind_speed_kmh', 'visibility_m', 'us_aqi'] as const
 export type ConditionsData = Record<typeof readings[number], number | null> & {
   status: 'complete' | 'partial', weather: Source, air_quality: Source, us_aqi_category: string | null
 }
 
-function record(value: unknown): value is Record<string, unknown> {
+export function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object'
 }
 function nullable(value: unknown) { return value === null || typeof value === 'string' }

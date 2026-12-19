@@ -19,6 +19,10 @@ def normalize(payload: object) -> list[Location]:
     for row in rows[:LIMIT]:
         if not isinstance(row, dict):
             raise ValueError
+        feature = row.get("feature_code")
+        if isinstance(feature, str) and (not feature.startswith(("PPL", "ADM"))
+                                         or feature in {"PPLH", "PPLQ", "PPLW", "PPLD"}):
+            continue
         locations.append(Location.model_validate({**row, "region": row.get("admin1")}))
     return locations
 
@@ -27,8 +31,10 @@ class OpenMeteo:
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
-    async def search(self, name: str) -> list[Location]:
+    async def search(self, name: str, country: str | None = None) -> list[Location]:
         params = {"name": name, "count": LIMIT, "language": "en", "format": "json"}
+        if country:
+            params['countryCode'] = country
         try:
             return normalize(await request_json(self.client, URL, params))
         except ValueError:

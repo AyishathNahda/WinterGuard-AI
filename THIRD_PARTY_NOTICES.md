@@ -261,3 +261,15 @@ Credit the [CAMS ENSEMBLE data provider](https://confluence.ecmwf.int/display/CK
 
 [Open-Meteo terms](https://open-meteo.com/en/terms) apply, including the free non-commercial limits above. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). WinterGuard renames fields, validates units, converts Unix timestamps to UTC and selects future hours. US AQI is supplied by Open-Meteo. No endorsement is implied.
 Combined forecasts (2D) retain the Open-Meteo and CAMS credits and CC BY 4.0 links above. WinterGuard joins hourly data on exact UTC instants and reports missing fields and coverage. Future displays must preserve both source attributions.
+
+## Local city labels · 4C
+
+City names and centre points from [GeoNames](https://www.geonames.org/), [cities15000.zip](https://download.geonames.org/export/dump/cities15000.zip), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [source field definitions](https://download.geonames.org/export/dump/readme.txt). Snapshot downloaded December 19, 2026. Source ZIP SHA-256 86ba3b72f67ca54debfae3c7a097da5759c7c411de2d7ef78d7e7372f0651032.
+
+WinterGuard adapted the dataset for frontend/public/localities.json. From populated places with country codes, excluded PPLX, PPLH, PPLQ, PPLW and PPLD. Retained latitude and longitude rounded to three decimal places, locality name, ISO country code, population and national capital flag. Sorted by coordinates. The 31,835 records support approximate offline matching. No addresses or user positions are in this file. Country names use the browser's display names. GeoNames does not endorse this application.
+
+## Global search additions · 4D
+
+[GeoNames](https://www.geonames.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted December 19, 2026. The same cities15000 archive supplies backend/app/city_names.json. Kept IDs, canonical names, ISO country codes, city-centre latitude and longitude rounded to three decimals, timezones and non-Latin alternate names of 2-80 characters for 5,955 national capitals or places with population at least 100,000 after the existing feature filter. Rebuild both city files with python tools/build_localities.py PATH_TO_CITIES15000_ZIP. This utility reads a downloaded ZIP locally. Upstream snapshots can change.
+
+[GeoNames countryInfo.txt](https://download.geonames.org/export/dump/countryInfo.txt) supplies backend/app/countries.json. Omitted comment and blank lines. Retained the ISO two-letter code as key, with the three-letter code and English name from fields 2 and 5. Country qualification is a search aid. These data do not certify borders. The city and country adaptations carry the same attribution and licence. Live search data and the verification examples use Open-Meteo geocoding with GeoNames data as credited above.

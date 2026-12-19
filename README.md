@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-React supports permission-based location, city search, current outdoor estimates and local activity choices. The backend health check remains available for internal testing. FastAPI combines hourly weather and air-quality forecasts and ranks outdoor activity windows using RiskShield. See the [planning API](docs/PLANNING_API.md) for the request, full responses and PowerShell checks. Live planner integration and cloud deployment are pending.
+React supports permission-based location, city search, current outdoor estimates and local activity choices. The backend health check remains available for internal testing. FastAPI combines hourly weather and air-quality forecasts and ranks outdoor activity windows using RiskShield. See the [planning API](docs/PLANNING_API.md) for the request, full responses and PowerShell checks. Select an activity, duration, preferred time and optional preferences, then choose Generate my plan. Cloud deployment is pending.
 
 ## Local verification
 
@@ -143,4 +143,18 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/current -Method Post -Conten
 
 POST /api/v1/current accepts only numeric latitude [-90,90] and longitude [-180,180]. The response has kind current_estimate, status, weather and air_quality metadata (attribution, time_utc, retrieved_at_utc, timezone, error_status), temperature_c, apparent_temperature_c, relative_humidity_pct, wind_speed_kmh, visibility_m, us_aqi and us_aqi_category. Null means unavailable. HTTP 200 covers complete and partial results. HTTP 503 returns unavailable when all measurements are missing. Invalid input returns 422 with a generic detail. Responses use no-store.
 
-Use HTTPS outside local development. If browser permission is already granted, opening the page can request one position. Otherwise use the explicit action or search for a city. Refresh reuses the rounded location. Select Use current location again to request another position. No account, stored location or continuous tracking. Weather and air quality are model estimates, not station observations. Plan generation remains disabled.
+Use HTTPS outside local development. If browser permission is already granted, opening the page can request one position. Otherwise use the explicit action or search for a city. Refresh reuses the rounded location. Select Use current location again to request another position. No account, stored location or continuous tracking. Weather and air quality are model estimates, not station observations. Plan generation uses a separate forecast request.
+
+## Generating a plan · 4C
+
+Open the local frontend with FastAPI running. Select a city or grant location permission. Choose activity, duration, preferred time and optional environmental preferences, then select Generate my plan. The RiskShield outlook shows local forecast times, concern points, other eligible times, evidence and limitations. A valid forecast may have no clearly favourable window. Changes to the planner or location clear the previous outcome. Current conditions can be refreshed independently.
+
+Manual city labels come from the location search. For automatic detection, a [GeoNames](https://www.geonames.org/) city index checks the rounded position in the browser. Near indicates a nearby city centre within approximately 10 km. This is an estimate. Larger cities can be preferred within that radius. No municipal boundaries are inferred. Ambiguous countries, uncovered areas and unavailable data fall back to Current location. See [notices](THIRD_PARTY_NOTICES.md).
+
+## Global place search and forecast results · 4D
+
+Try a city, a district followed by its city, or a place with country name or code. For example, search for London, Canada or Bondi, Sydney. Check the country and region before choosing a result. An approximate city alternative uses the selected city centre. It does not identify an unavailable district. Use current location for conditions around your own rounded position. No address or continuous location tracking is needed.
+
+The initial comparison uses the forecast location's time zone. For hourly contributions, safeguards and exclusion counts, see the [technical documentation](docs/PLANNING_API.md). A no-window result can mean unfavourable conditions, missing data or no suitable time left. See [the geographic verification report](docs/LOCATION_VERIFICATION.md) for actual tested coverage.
+
+Both backend/app/countries.json and backend/app/city_names.json must be packaged alongside the Python code. The frontend build includes public/localities.json. These are public geography files and contain no user requests.

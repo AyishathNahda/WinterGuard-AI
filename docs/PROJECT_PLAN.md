@@ -9,7 +9,7 @@ Help older adults, caregivers and other users compare outdoor activity windows u
 - 1B manually verified and approved. 1C approved after owner verification of a successful connection.
 - 2A approved and published. 2B weather approved and published. 2C air quality approved and published. 2D approved and published.
 - 3A approved with refinements. 3B independently verified and published. 3C window ranking independently verified and published. 3D planning API and explanations independently verified and approved.
-- 4 pending. Accessible mobile and desktop planner, timeline and comparison with tested live and failure paths.
+- 4A and 4B published. 4C independently tested. 4C and 4D are local and awaiting owner review.
 - 5 optional. Consider Bedrock only after the core journey works.
 - 6 pending. Target a December 19 deployment attempt if tests, account eligibility, costs and separate approvals permit. Plan for Amplify Hosting, HTTP API and Lambda through SAM.
 - 7 pending. Verify deployed journey, documentation, credits, public repository and a sub-three-minute video showing actual AWS execution.

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCurrent, type ConditionsData, type Point } from './api'
 
-export type Place = Point & { label: string }
+import { nearbyCity } from './locality'
+
+export type Place = Point & { label: string, automatic?: boolean }
 type State = { stage: 'idle' | 'detecting' | 'blocked', message: string, place?: undefined }
   | { stage: 'loading' | 'failed', place: Place, message: string }
   | { stage: 'ready', place: Place, data: ConditionsData }
@@ -9,7 +11,7 @@ type State = { stage: 'idle' | 'detecting' | 'blocked', message: string, place?:
 const denied = 'Location access is blocked. Allow it in your browser settings or search for a city.'
 const round = (value: number) => Number(value.toFixed(2))
 
-export function useLocation() {
+export function useLocation(clearPlan: () => void) {
   const [state, setState] = useState<State>({ stage: 'idle', message: 'Choose a location for current outdoor estimates.' })
   const active = useRef<AbortController | null>(null)
 
@@ -19,9 +21,10 @@ export function useLocation() {
     return active.current.signal
   }, [])
 
-  const choose = useCallback(({ label, latitude, longitude }: Place) => {
+  const choose = useCallback(({ label, latitude, longitude, automatic }: Place, refresh = false) => {
+    if (!refresh) clearPlan()
     const signal = begin()
-    const place = { label, latitude: round(latitude), longitude: round(longitude) }
+    const place = { label: automatic ? 'Current location' : label, latitude: round(latitude), longitude: round(longitude), automatic }
     setState({ stage: 'loading', place, message: 'Getting current estimates…' })
     getCurrent(place, signal).then(data => {
       if (!signal.aborted) setState({ stage: 'ready', data, place })
@@ -29,9 +32,10 @@ export function useLocation() {
       if (!signal.aborted) setState({ stage: 'failed', place,
         message: 'Current estimates are unavailable. Try again or choose another city.' })
     })
-  }, [begin])
+  }, [begin, clearPlan])
 
   const detect = useCallback(() => {
+    clearPlan()
     const signal = begin()
     function fail(message: string) {
       if (!signal.aborted) setState({ stage: 'blocked', message })
@@ -41,13 +45,13 @@ export function useLocation() {
     setState({ stage: 'detecting', message: 'Finding your location… You can also search by city.' })
     try {
       navigator.geolocation.getCurrentPosition(({ coords }) => {
-        if (!signal.aborted) choose({ label: 'Current location', latitude: coords.latitude, longitude: coords.longitude })
+        if (!signal.aborted) choose({ label: 'Current location', automatic: true, latitude: coords.latitude, longitude: coords.longitude })
       }, error => fail(error.code === 1 ? denied : error.code === 3
         ? 'Location detection timed out. Try again or search by city.'
         : 'Your location is unavailable. Try again or search by city.'),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 })
     } catch { fail('Location access is unavailable. Search by city instead.') }
-  }, [begin, choose])
+  }, [begin, choose, clearPlan])
 
   useEffect(() => {
     const signal = begin()
@@ -64,7 +68,20 @@ export function useLocation() {
     return () => active.current?.abort()
   }, [begin, detect])
 
-  return { state, choose, detect }
+  const [named, setNamed] = useState<{ place: Place, label: string }>()
+  const place = state.place
+  useEffect(() => {
+    if (!place?.automatic) return
+    const controller = new AbortController()
+    nearbyCity(place, controller.signal).then(name => {
+      if (name && !controller.signal.aborted) setNamed({ place, label: 'Near ' + name })
+    })
+    return () => controller.abort()
+  }, [place])
+
+  const display: State = named && named.place === place && state.place
+    ? { ...state, place: { ...state.place, label: named.label } } : state
+  return { state: display, choose, detect }
 }
 
 export type LocationControl = ReturnType<typeof useLocation>

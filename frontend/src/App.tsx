@@ -1,10 +1,12 @@
 import { useRef } from 'react'
 import { Alpine } from './Alpine'
 import { Icon } from './Icon'
-import { Conditions, Outlook } from './Overview'
+import { Conditions } from './Overview'
+import { Outlook } from './Outlook'
 import { Planner } from './Planner'
 
 import { useLocation, type LocationControl } from './useLocation'
+import { usePlan } from './usePlan'
 import { LocationPicker } from './LocationPicker'
 
 function Header({ location }: { location: LocationControl }) {
@@ -31,13 +33,14 @@ function Header({ location }: { location: LocationControl }) {
       </div>
       <p>Try the planner by choosing an activity, duration and time of day. Select conditions you want RiskShield to give extra weight.</p>
       <p>RiskShield compares hourly forecasts. Lower scores mean less environmental concern. A window can still be excluded for severe conditions or missing evidence.</p>
-      <p>Current conditions are outdoor model estimates. Select a city or allow a one-time location check. Generating a plan is not available yet.</p>
+      <p>Current conditions are outdoor model estimates. Select a city or allow a one-time location check. Generate a plan to compare future activity times separately from current conditions.</p>
     </dialog>
   </header>
 }
 
 export default function App() {
-  const location = useLocation()
+  const planning = usePlan()
+  const location = useLocation(planning.clear)
   return <>
     <Header location={location}/>
     <main className="wrap">
@@ -48,14 +51,14 @@ export default function App() {
         </div>
       </div>
       <div className="layout">
-        <Planner/>
-        <div className="flex flex-col gap-6"><Conditions location={location}/><Outlook outcome={{ kind: 'empty' }}/></div>
+        <Planner place={location.state.place} planning={planning}/>
+        <div className="flex flex-col gap-6"><Conditions location={location}/><Outlook outcome={planning.outcome} label={location.state.place?.label}/></div>
       </div>
     </main>
     <footer className="wrap">
       <p>RiskShield is an experimental environmental comparison score. It cannot guarantee safety.</p>
       <p>We use rounded coordinates for estimates. We do not store your location or preferences.</p>
-      <p>Weather and air quality · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cities via <a href="https://www.geonames.org/">GeoNames</a></p>
+      <p>Weather and air quality · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cities via <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)</p>
     </footer>
   </>
 }

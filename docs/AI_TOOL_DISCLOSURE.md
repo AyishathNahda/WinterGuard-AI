@@ -22,3 +22,9 @@ December 19, 2026. Codex integrated the planning endpoint, wrote deterministic e
 December 19, 2026. Codex implemented the 4A React preview, original SVG illustrations and icons, and responsive CSS. It ran local browser layout and interaction checks. The owner approved the design with removal of the public service check. Codex applied that correction.
 
 December 19, 2026. Codex checked Open-Meteo documentation, implemented the 4B browser location and current estimate flow, wrote backend tests and verified live public city data with isolated Chrome scenarios. The owner independently verified and approved 4B.
+
+December 19, 2026. Codex connected the 4C planner, checked GeoNames terms, transformed the licensed locality index and tested live and simulated planning outcomes. Owner review is pending.
+
+December 19, 2026. The owner tested 4C and requested usability corrections. Codex inspected geographic sources, adapted GeoNames data, refined search and forecast explanations, tested live and synthetic cases and documented remaining coverage gaps. Review of 4C and 4D is pending.
+
+The owner reviewed and approved the combined 4C and 4D MVP with a final UI correction. Codex removed public technical breakdowns, retained source credits and cautions, and preserved the backend evidence and safeguards.

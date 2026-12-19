@@ -44,14 +44,14 @@ label input {position:absolute; inset:0; opacity:0; width:100%; height:100%; cur
 .tick {display:none; border-radius:50%; background:var(--color-teal); color:white; width:18px; height:18px; align-items:center; justify-content:center}
 .tick svg {stroke-width:3}
 .activity :checked~.tick {position:absolute; right:7px; top:7px; display:flex}
-.preferences p,.conditions p,footer,.empty p,#preview,.freshness,dialog p {color:var(--color-muted)}
+.preferences p,.conditions p,footer,.empty p,#plan-hint,.freshness,dialog p {color:var(--color-muted)}
 .preferences p,.conditions p {margin:6px 0 12px}
 .preferences .choices {grid-template-columns:1fr 1fr; grid-auto-flow:row}
 .preferences label {padding:10px 15px; justify-content:flex-start; gap:10px}
 .preferences .tick {display:flex; border-radius:5px; background:white; border:1.5px solid #829aab; margin-left:auto}
 .preferences :checked~.tick {background:var(--color-teal); border-color:transparent}
 .generate {width:100%; min-height:54px; margin-top:26px; background:#476d76; color:white; border-radius:12px; font-size:1.08rem}
-#preview {margin-top:10px; text-align:center; font-size:.94rem}
+#plan-hint {margin-top:10px; text-align:center; font-size:.94rem}
 .metrics {display:grid; grid-template-columns:repeat(3,1fr); margin-top:20px; row-gap:22px}
 .metrics div {text-align:center; border-left:1px solid var(--color-line)}
 .metrics div:nth-child(3n+1) {border:0}
@@ -154,3 +154,63 @@ dialog p {margin-top:14px}
 .freshness>div:first-child {font-weight:650; font-size:1rem; margin-bottom:4px}
 .refresh {margin:6px 0 -10px}
 @media(max-width:640px) { .location {max-width:100%} }
+
+.generate:enabled {background:var(--color-teal)}
+.generate:enabled:hover {background:#005e58}
+#plan-hint,.outlook {overflow-wrap:anywhere}
+.layout:has(.result) {align-items:start}
+.planContext,.sources {font-size:.96rem; color:var(--color-muted)}
+.recommended {background:var(--color-active); padding:16px; border-radius:14px; color:#085f5b}
+.recommended h3 {font-size:1.72rem; color:var(--color-ink); margin:2px 0; font-variant-numeric:tabular-nums}
+.outlook h4 {font-weight:650; color:var(--color-ink)}
+.outlook details {border-top:1px solid var(--color-line)}
+.outlook summary {color:var(--color-teal)}
+.outlook details p {margin:8px 0}
+.alternatives h4 {margin-bottom:6px}
+.outlook {scroll-margin-top:14px}
+.outlook:focus-visible {outline:3px solid #1759bb; outline-offset:3px}
+@media(min-width:1021px) { .layout:has(.result) .planner {position:sticky; top:12px} }
+
+/* Forecast presentation */
+.recommended {color:var(--color-ink); background:#e3f3fb; display:grid; gap:4px}
+.recommended h3 {font-size:clamp(1.62rem,2.25vw,2.05rem); line-height:1.25; letter-spacing:-.035em; text-wrap:balance}
+.recommended p,.concern p,.alternatives summary span {font-size:.95rem; font-weight:450}
+.forecastSummary {display:grid; gap:6px}
+.caution {background:#fff3de; border-left:4px solid #ab5307; padding:12px; color:#74390c; border-radius:6px}
+.district {font-size:.93rem; color:var(--color-teal)}
+.picker li button {overflow-wrap:anywhere}
+@media(max-width:440px) {
+  .recommended {padding:12px}
+  .recommended h3 {font-size:clamp(1.35rem,6vw,1.65rem)}
+}
+
+/* Reflow as text grows independently of the device width. */
+body {overflow-wrap:anywhere}
+main.wrap {container-type:inline-size}
+.bar,.brand,.planner>div,.freshness {flex-wrap:wrap}
+.brand,.layout>*,.layout>div>*,.choices label,.picker span,.metrics div {min-width:0}
+.picker #results {margin-bottom:12px}
+.picker li button:focus-visible {outline-offset:-2px}
+.picker input {min-width:0}
+@container (max-width:55em) {
+  .layout {grid-template-columns:minmax(0,1fr)}
+  .layout:has(.result) .planner {position:static}
+  .layout>div {grid-template-columns:minmax(0,1fr)}
+  .hero {padding:20px 18px 24cqw}
+  .alpine {width:116%;height:auto;top:auto;bottom:0;right:0;mask-image:linear-gradient(transparent,#000 38%)}
+  .hero p {max-width:none}
+}
+@container (max-width:36em) {
+  .activity .choices,.period .choices {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+  .activity label:last-child {grid-column:span 2}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics div:nth-child(n) {border:0}
+  .metrics div:nth-child(even) {border-left:1px solid var(--color-line)}
+}
+@container (max-width:18em) {
+  .choices,.activity .choices,.period .choices,.preferences .choices,.metrics {grid-template-columns:1fr;grid-auto-flow:row}
+  .activity label:last-child {grid-column:auto}
+  .metrics div:nth-child(even) {border:0}
+  .planner>div {flex-wrap:wrap}
+  .recommended {padding:8px}
+}
