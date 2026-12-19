@@ -92,3 +92,10 @@ The owner approved 3A with refined AQI, visibility, evidence and safeguard rules
 
 Windows backend virtual environment checks using python -m pip check found no broken requirements. Final python -m pytest -q -W error passed 205 tests in 4.50 seconds, including 87 new synthetic cases. The separate examples_abc run passed four cases in 0.24 seconds. No live network forecasts or human verification claimed for 3B. No ranking, planning endpoint, frontend, cloud changes, commit or push.
 The owner subsequently confirmed independent verification and approved checkpoint 3B for publication.
+
+## December 19, 2026 · Checkpoint 3C
+
+Inspected the approved 3B diff and new files, checked for secrets and pushed 5c7d565c332b5e0c3bf8a8e8fedaa7fd1bc665cb to origin/main. Verified the remote hash against local HEAD before starting 3C.
+
+Added backend/app/riskshield/ranking.py and backend/tests/test_ranking.py. Updated RISK_ENGINE.md, PROJECT_PLAN.md and AI_TOOL_DISCLOSURE.md. The initial test run exposed outdated Example D expectations and a time-period classification issue. Preserved the 3B AQI exclusion, added a separate preference-only reversal and corrected the period outcome. Final backend python -m pip check found no broken requirements. python -m pytest -q -W error --tb=short passed 252 tests in 4.65 seconds (205 previous and 47 new). Independently ran synthetic examples D and G through the local module. No changes to the scoring engine, HTTP API, dependencies, frontend or infrastructure. 3C remains uncommitted.
+The owner subsequently confirmed independent verification and approved 3C for publication.

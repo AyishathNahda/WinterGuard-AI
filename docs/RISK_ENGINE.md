@@ -73,7 +73,7 @@ The following product rules prevent passing the interval safeguards, regardless 
 
 An insufficient_data result has no numeric score. Missing start AQI, apparent temperature or wind, missing end precipitation probability, or either missing or unsupported code triggers this outcome. Known safeguards are collected first. Invalid physical values rejected by the underlying Pydantic schema are validation errors. No missing field is imputed or reweighted.
 
-Missing visibility permits a partial numeric score using the remaining indicators but blocks eligibility. Missing contextual temperature, humidity or particulate concentrations produces a labelled partial result without a separate exclusion. A complete score can still be blocked. passes_safeguards is only a prerequisite for future planning. No window selection, recommendations or ranking exist here.
+Missing visibility permits a partial numeric score using the remaining indicators but blocks eligibility. Missing contextual temperature, humidity or particulate concentrations produces a labelled partial result without a separate exclusion. A complete score can still be blocked. passes_safeguards is only a prerequisite for future planning. The separate 3C ranking layer applies window rules after this check.
 
 ## Sources and limitations
 
@@ -92,3 +92,37 @@ From backend in PowerShell run
 .\.venv\Scripts\python.exe -m pytest tests/test_riskshield.py -q -W error
 .\.venv\Scripts\python.exe -m pytest -q -W error
 ```
+
+## Checkpoint 3C · Activity-window evaluation
+
+The local Python entry point app.riskshield.ranking.plan_activity accepts an EnvironmentalForecast, activity, duration_minutes, period, an explicitly supplied timezone-aware reference datetime and optional preferences. It calls the unchanged score_forecast once. rank_intervals also accepts an existing ScoreReport and IANA timezone. No HTTP calls, implicit clock, provider requests or persistent state are involved.
+
+Supported activities are walking, outdoor_exercise, errands, commuting and other. They are carried forward for later explanations without numerical multipliers. Preference identifiers and component policies remain those of 3B.
+
+### Candidate selection
+
+- Only real UTC interval starts at or after the reference qualify. A start equal to the reference is allowed. A naive reference or unsupported request value raises ValueError.
+- A 30-minute activity uses the full score of one hourly interval and ends after 30 elapsed minutes. It creates no extra starts. A 60-minute activity needs one hour. A 120-minute activity needs two consecutive one-hour scores. A full 23-interval report gives at most 23, 23 and 22 candidates respectively.
+- Compute duration in UTC. For named periods check every occupied minute in the location zone on the same date. Provider boundaries are minute-aligned. Morning is [06:00, 12:00), afternoon [12:00, 17:00), evening [17:00, 22:00). Ending exactly at a period boundary is allowed. Anytime also permits crossing midnight. UTC keys distinguish repeated local times and preserve elapsed duration through clock changes.
+- Reject missing essential evidence, noncontiguous hours and every failed 3B safeguard. In particular missing visibility blocks eligibility despite a partial score. US AQI above 100 blocks the air-quality preference and 151 or higher blocks every profile.
+- Compute R = 0.70 × mean(H) + 0.30 × max(H) in Decimal arithmetic with 70 digits of working precision. Require R < 50 and max(H) < 65. Never round before comparing.
+
+### Ordering and results
+
+Sort eligible windows by ascending R, peak, count of interval limitations (missing contextual measurements among otherwise eligible intervals), mean baseline and UTC start. Choose the first window, then up to two remaining candidates disjoint from all prior selections. Touching endpoints do not overlap. If places remain, fill from deferred overlapping candidates in original rank order and mark overlaps_previous true. This greedy policy preserves the primary choice. It does not optimize a joint schedule.
+
+A Plan includes UTC start/end and supporting IntervalScore records for each returned window, the location zone, reference, activity, duration, period, limitations, exclusion counts and encountered safeguard flags. Flags summarize evaluated candidates and may concern an excluded alternative. The primary and alternatives contain eligible windows only.
+
+If nothing qualifies, status is no_clearly_favourable_window, primary is None and alternatives is empty. The main reason is the most frequent rejection class, with ties resolved in this order: insufficient_forecast_evidence, independent_safeguard, elevated_environmental_concern. Missing/ambiguous forecast data and inadequate remaining duration are evidence issues. If no valid start fits the selected time range, report no_valid_window_in_period. Counts diagnose rejections and do not express probabilities.
+
+For n hourly starts and bounded durations, indexing and candidate evaluation take O(n) time with at most 120 local minute checks per start. Sorting costs O(n log n). Selecting three options uses O(n) time. Space is O(n).
+
+### Reproducible synthetic examples
+
+- D. UTC walking for 60 minutes. 10:00 has US AQI 120 and apparent temperature 10 °C. 14:00 has US AQI 40 and apparent temperature −10 °C. Both have wind 20 km/h and precipitation probability 10%. General ranks 10:00 (20) before 14:00 (23). Cold ranks 10:00 (20) before 14:00 (28.775). Air quality selects only 14:00 (25.31). Both preferences select only 14:00 (31.085). The approved 3B AQI rule excludes 10:00 when air quality is selected.
+- With AQI 100 at 10:00 and an apparent temperature of −5 °C at 14:00, both windows qualify. General prefers 10:00 (17 versus 19.25). Air quality prefers 14:00 (21.6725 versus 23.225).
+- E. Hourly concerns 10 and 65 yield mean 37.5 and R 45.75. The peak excludes that pair. Two consecutive scores of 40 qualify with R 40.
+- F. Missing essential US AQI produces insufficient_forecast_evidence.
+- G. Separate hours with AQI 180, apparent temperature −24 °C and wind 55 km/h produce three independent safeguard exclusions. No window is returned.
+
+From backend run .\.venv\Scripts\python.exe -m pytest tests/test_ranking.py -q -W error. Fixtures are synthetic. No recommendations have been validated as medical or safety advice.

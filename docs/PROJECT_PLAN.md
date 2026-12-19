@@ -8,7 +8,7 @@ Help older adults, caregivers and other users compare outdoor activity windows u
 - 1A approved frontend foundation. Verify React rendering, Tailwind styles, strict TypeScript, ESLint and production build.
 - 1B manually verified and approved. 1C approved after owner verification of a successful connection.
 - 2A approved and published. 2B weather approved and published. 2C air quality approved and published. 2D approved and published.
-- 3A approved with refinements. 3B interval scoring independently verified and approved. Window ranking and planning API remain deferred.
+- 3A approved with refinements. 3B independently verified and published. 3C window ranking independently verified and approved. 3D planning API and explanations remain deferred.
 - 4 pending. Accessible mobile and desktop planner, timeline and comparison with tested live and failure paths.
 - 5 optional. Consider Bedrock only after the core journey works.
 - 6 pending. Target a December 19 deployment attempt if tests, account eligibility, costs and separate approvals permit. Plan for Amplify Hosting, HTTP API and Lambda through SAM.
