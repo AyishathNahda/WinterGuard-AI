@@ -7,6 +7,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .air_quality_routes import air_router
 from .config import Settings
+from .current_routes import CURRENT_PATH, current_router
 from .forecast_routes import forecast_router
 from .location_routes import router
 from .plan_routes import PLAN_PATH, plan_router
@@ -16,10 +17,10 @@ from .weather_routes import weather_router, protect_logs
 class LocalCors:
     def __init__(self, app: ASGIApp, origins: list[str]):
         self.read = CORSMiddleware(app, allow_origins=origins, allow_methods=["GET"])
-        self.plan = CORSMiddleware(app, allow_origins=origins, allow_methods=["POST"])
+        self.post = CORSMiddleware(app, allow_origins=origins, allow_methods=["POST"])
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        middleware = self.plan if scope.get("path") == PLAN_PATH else self.read
+        middleware = self.post if scope.get("path") in (PLAN_PATH, CURRENT_PATH) else self.read
         await middleware(scope, receive, send)
 
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(air_router)
     api.include_router(forecast_router)
     api.include_router(plan_router)
+    api.include_router(current_router)
     return api
 
 

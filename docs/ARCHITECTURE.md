@@ -1,4 +1,4 @@
-# Local architecture · 1C
+# Local architecture · 1C (historical, superseded in 4A)
 
 React at http://127.0.0.1:5173 calls FastAPI at http://127.0.0.1:8000/health directly from the browser. There is no proxy or persistent connection.
 
@@ -16,11 +16,11 @@ GET /api/v1/locations validates the city query. The service accepts a Geocoder p
 
 Open-Meteo admin1 becomes region. Empty provider results, including timing-only objects, return an empty list. Invalid rows fail the batch. IDs are deduplicated and at most ten choices are returned. For the exact unqualified query Bangalore, also search Bengaluru. This is a spelling expansion, not an automatic selection. Both requests must succeed.
 
-## Planned direct location path
+## Direct location path
 
 Coordinates validates finite numeric latitude and longitude independently of Location, which adds manual search metadata. Weather, air quality and plan requests accept coordinates without a name or ID. Resolve timezone from forecast metadata when unavailable. No reverse geocoding dependency.
 
-In 4B the browser will obtain a single position with permission over HTTPS, reduce precision before transmission and discard the raw fix. Use request bodies for personal coordinates and exclude bodies, query strings and precise locations from application and infrastructure logs. Avoid storing fixes. Use Current location as the label. Manual search remains available for other places or when detection fails. Both paths will feed automatic outdoor forecast retrieval. No browser positioning or forecast requests are implemented yet.
+In 4B the browser can obtain a single position with permission over HTTPS, reduce precision before transmission and discard the raw fix. Use request bodies for personal coordinates and exclude bodies, query strings and precise locations from application and infrastructure logs. Avoid storing fixes. Use Current location as the label. Manual search remains available for other places or when detection fails. Both paths will feed automatic outdoor forecast retrieval. The overview requests current estimates only.
 
 ## Outdoor weather pipeline · 2B
 
@@ -72,12 +72,18 @@ For n weather records, m air records and h output slots, expected time and space
 
 One unavailable source leaves the other intact with HTTP 200 and explicit limitations. Both unavailable yield HTTP 503, empty hourly, null timezone and source error statuses. Successful retrievals retain source metadata. No application cache or persistent coordinate storage. Each call contacts both upstream services. Existing query-log protections apply. GET URLs can persist outside the application.
 
-### Future current estimates
+### Current estimates
 
-In a separate checkpoint request supported provider current fields with their own validation and valid times. Keep current estimates separate from hourly records, with per-source retrieval metadata, model attribution and an unavailable state. Never promote the first future record to current.
+Current estimates use provider current fields with their own validation and valid times. Keep current estimates separate from hourly records, with per-source retrieval metadata, model attribution and an unavailable state. Never promote the first future record to current.
 
 ## 3D planning request
 
 POST /api/v1/plans accepts JSON from the existing local origins without credentials. GET routes retain their existing preflight policy. A route wrapper sanitizes validation and unexpected failures and disables caching. The endpoint projects PlanRequest onto Coordinates before calling aggregate once. The existing concurrent providers retain their deadlines and retry policies. Only their geographical timezones determine the planning zone.
 
 After retrieval, the route captures UTC time and calls plan_activity. This uses score_forecast followed by rank_intervals. The explanation service joins selected intervals to measurements by UTC instant and serializes the result without another network call. No planning state is saved. See the [contract](PLANNING_API.md).
+
+## 4B location and current estimates
+
+The browser checks permission on mount and requests a low-accuracy fix only for a previous grant or an explicit action. A ten-second position timeout, manual city selection and retries cover failures. No IP lookup or location watch. The picker debounces public city names for 350 ms. Manual selection and automatic detection use the same in-memory flow. Abort signals invalidate superseded position callbacks and HTTP responses. The frontend and API round coordinates to two decimals. This reduces precision but does not anonymize a location. Only the rounded pair goes in the POST body and upstream provider queries. Do not log bodies or upstream URLs.
+
+POST /api/v1/current fetches [weather](https://open-meteo.com/en/docs) and [air quality](https://open-meteo.com/en/docs/air-quality-api) current fields concurrently. Each call uses the shared provider transport with an eight-second deadline. Validate current_units, Unix validity time, IANA timezone and individual values using the existing model constraints. The local freshness policy rejects future or older-than-65-minute source times, allowing an hour plus five minutes for updates. An open page warns about ageing estimates without requesting further positions. Refresh fetches new estimates for the same point. Provider timestamps remain independent. No hourly data is substituted. Visibility is returned in metres and displayed in kilometres at or above 1000 m. Official AQI categories reuse the backend classification. No RiskShield scores or plan requests are involved.

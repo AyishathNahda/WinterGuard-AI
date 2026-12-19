@@ -4,7 +4,10 @@ import { Icon } from './Icon'
 import { Conditions, Outlook } from './Overview'
 import { Planner } from './Planner'
 
-function Header() {
+import { useLocation, type LocationControl } from './useLocation'
+import { LocationPicker } from './LocationPicker'
+
+function Header({ location }: { location: LocationControl }) {
   const help = useRef<HTMLDialogElement>(null)
   return <header>
     <div className="wrap bar">
@@ -19,9 +22,7 @@ function Header() {
         </svg>
         <span>WinterGuard <b>AI</b></span>
       </div>
-      <button className="location" disabled aria-label="Change location unavailable in preview. No location set." title="Location selection is unavailable in preview">
-        <Icon name="pin"/>No location set<Icon name="lock" size={17}/>
-      </button>
+      <LocationPicker location={location}/>
       <button className="help" onClick={() => help.current?.showModal()}><Icon name="help"/>How it works</button>
     </div>
     <dialog ref={help} aria-labelledby="guide">
@@ -30,14 +31,15 @@ function Header() {
       </div>
       <p>Try the planner by choosing an activity, duration and time of day. Select conditions you want RiskShield to give extra weight.</p>
       <p>RiskShield compares hourly forecasts. Lower scores mean less environmental concern. A window can still be excluded for severe conditions or missing evidence.</p>
-      <p>This preview keeps your choices on this page. Location selection, live readings and plan generation are unavailable.</p>
+      <p>Current conditions are outdoor model estimates. Select a city or allow a one-time location check. Generating a plan is not available yet.</p>
     </dialog>
   </header>
 }
 
 export default function App() {
+  const location = useLocation()
   return <>
-    <Header/>
+    <Header location={location}/>
     <main className="wrap">
       <div className="hero">
         <Alpine/>
@@ -47,13 +49,13 @@ export default function App() {
       </div>
       <div className="layout">
         <Planner/>
-        <div className="flex flex-col gap-6"><Conditions/><Outlook outcome={{ kind: 'empty' }}/></div>
+        <div className="flex flex-col gap-6"><Conditions location={location}/><Outlook outcome={{ kind: 'empty' }}/></div>
       </div>
     </main>
     <footer className="wrap">
       <p>RiskShield is an experimental environmental comparison score. It cannot guarantee safety.</p>
-      <p>This preview uses no location data and saves no preferences.</p>
-      <p>Forecast sources for the planner · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <p>We use rounded coordinates for estimates. We do not store your location or preferences.</p>
+      <p>Weather and air quality · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cities via <a href="https://www.geonames.org/">GeoNames</a></p>
     </footer>
   </>
 }

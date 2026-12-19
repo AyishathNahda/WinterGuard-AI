@@ -13,18 +13,20 @@ function isHealth(value: unknown): value is HealthResponse {
     && 'status' in value && value.status === 'ok'
 }
 
-async function getJson<T>(
+async function requestJson<T>(
   path: string,
   validate: (value: unknown) => value is T,
+  body: string | undefined,
   signal: AbortSignal,
 ): Promise<T> {
   const controller = new AbortController()
   const cancel = () => controller.abort()
   signal.throwIfAborted()
   signal.addEventListener('abort', cancel, { once: true })
-  const timer = setTimeout(cancel, 5000)
+  const timer = setTimeout(cancel, 10500)
   try {
     const response = await fetch(baseUrl + path, {
+      ...(body ? { method: 'POST', body, headers: { 'Content-Type': 'application/json' } } : {}),
       signal: controller.signal, cache: 'no-store', credentials: 'omit',
     })
     if (!response.ok) throw new Error(`Server returned HTTP ${response.status}.`)
@@ -32,7 +34,7 @@ async function getJson<T>(
     if (!validate(data)) throw new SyntaxError()
     return data
   } catch (error) {
-    if (controller.signal.aborted) throw new Error('The request timed out after 5 seconds.', { cause: error })
+    if (controller.signal.aborted) throw new Error('The request timed out after 10.5 seconds.', { cause: error })
     if (error instanceof SyntaxError) throw new Error('Unexpected response from the backend.', { cause: error })
     if (error instanceof TypeError) throw new Error('Could not reach the backend. Check that FastAPI is running.', { cause: error })
     throw error
@@ -42,4 +44,40 @@ async function getJson<T>(
   }
 }
 
-export const getHealth = (signal: AbortSignal) => getJson('/health', isHealth, signal)
+export const getHealth = (signal: AbortSignal) => requestJson('/health', isHealth, undefined, signal)
+export type Point = { latitude: number, longitude: number }
+export type City = Point & { id: number, name: string, region: string | null, country: string | null, country_code: string | null }
+type Source = { time_utc: string | null, timezone: string | null }
+const readings = ['temperature_c', 'apparent_temperature_c', 'relative_humidity_pct', 'wind_speed_kmh', 'visibility_m', 'us_aqi'] as const
+export type ConditionsData = Record<typeof readings[number], number | null> & {
+  status: 'complete' | 'partial', weather: Source, air_quality: Source, us_aqi_category: string | null
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object'
+}
+function nullable(value: unknown) { return value === null || typeof value === 'string' }
+
+function isCities(value: unknown): value is { results: City[] } {
+  return record(value) && Array.isArray(value.results) && value.results.every(city =>
+    record(city) && Number.isInteger(city.id) && typeof city.name === 'string'
+    && Number.isFinite(city.latitude) && Number.isFinite(city.longitude)
+    && [city.region, city.country, city.country_code].every(nullable))
+}
+
+function isSource(value: unknown) {
+  return record(value) && nullable(value.timezone) && (value.time_utc === null ||
+    (typeof value.time_utc === 'string' && Number.isFinite(Date.parse(value.time_utc))))
+}
+
+function isCurrent(value: unknown): value is ConditionsData {
+  return record(value) && value.kind === 'current_estimate' && ['complete', 'partial'].includes(String(value.status))
+    && readings.every(key => value[key] === null || Number.isFinite(value[key]))
+    && nullable(value.us_aqi_category) && isSource(value.weather) && isSource(value.air_quality)
+}
+
+export const findCities = (query: string, signal: AbortSignal) =>
+  requestJson('/api/v1/locations?query=' + encodeURIComponent(query), isCities, undefined, signal)
+
+export const getCurrent = ({ latitude, longitude }: Point, signal: AbortSignal) =>
+  requestJson('/api/v1/current', isCurrent, JSON.stringify({ latitude, longitude }), signal)

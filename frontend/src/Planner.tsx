@@ -38,6 +38,6 @@ export function Planner() {
       ['air_quality', 'Air quality'], ['cold', 'Cold'], ['wind', 'Wind'], ['precipitation', 'Precipitation'],
     ]}/>
     <button type="button" disabled className="generate" aria-describedby="preview">Generate my plan <Icon name="arrow"/></button>
-    <p id="preview">Preview only. You can adjust your choices, but live planning isn’t connected yet.</p>
+    <p id="preview">Your choices stay on this page. Plan generation is not available yet.</p>
   </form>
 }

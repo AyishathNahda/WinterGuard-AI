@@ -111,3 +111,9 @@ Local Uvicorn port 7580 at 07:48:55-57 UTC returned HTTP 200 for Swagger and all
 ## December 19, 2026 - Checkpoint 4A
 
 Published the approved 3D implementation at c9984cc5facd821df71cc38849a222b390133524 and verified remote main. Added the responsive React planner preview, local choices, reset, guide, empty conditions and RiskShield display components. The owner approved the design and requested removal of the public service check. Removed it and preserved the internal health endpoint. No dependencies added.
+
+## December 19, 2026 - Checkpoint 4B
+
+Published corrected 4A after typecheck, lint, build and staged inspection. GitHub main matched local e9267c51ff9e8759d2bea311ac997ecaf48bc985. Added one-time browser location, city fallback and POST /api/v1/current. No scoring or planning changes.
+
+Windows pip check passed. Backend pytest -q -W error --tb=short passed 306 tests in 5.98 seconds including 20 new tests. Fixed an ESLint JSX issue. Final typecheck, lint and production build passed. Isolated Chrome used permission overrides and simulated public Doha coordinates with live current data. Verified London and Bengaluru selection, switching back, denial, first visit, empty search, keyboard opening and 12 viewport widths. Simulated search failure, missing visibility, offline, retry, position timeout and delayed responses. Real device positioning and browser-native consent prompts remain for owner verification. The owner subsequently confirmed independent verification and approved 4B for publication.

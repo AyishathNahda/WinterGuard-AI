@@ -2,7 +2,7 @@
 
 Proactive Winter Health & Safety Intelligence
 
-The React planner preview supports local activity choices. The backend health check remains available for internal testing. FastAPI combines hourly weather and air-quality forecasts and ranks outdoor activity windows using RiskShield. See the [planning API](docs/PLANNING_API.md) for the request, full responses and PowerShell checks. Live planner integration and cloud deployment are pending.
+React supports permission-based location, city search, current outdoor estimates and local activity choices. The backend health check remains available for internal testing. FastAPI combines hourly weather and air-quality forecasts and ranks outdoor activity windows using RiskShield. See the [planning API](docs/PLANNING_API.md) for the request, full responses and PowerShell checks. Live planner integration and cloud deployment are pending.
 
 ## Local verification
 
@@ -47,15 +47,15 @@ Start-Process http://127.0.0.1:8000/docs
 
 Expect name WinterGuard AI, version 0.1.0 and status ok. Expand GET /health in Swagger UI and choose Try it out then Execute. The interface uses external Swagger assets. The schema is at /openapi.json.
 
-Settings default to loopback frontend origins on port 5173. From backend, optionally copy ../.env.example to .env and set WG_FRONTEND_PORT to 5173. Process environment variables take precedence. Restart after changes. CORS allows GET without credentials. Health reports process availability only.
+Settings default to loopback frontend origins on port 5173. From backend, optionally copy ../.env.example to .env and set WG_FRONTEND_PORT to 5173. Process environment variables take precedence. Restart after changes. CORS permits GET on read routes and POST on current and planning routes without credentials. Health reports process availability only.
 
-## Checkpoint 1C connectivity
+## Local connectivity
 
 Run the backend and frontend in separate PowerShell windows using the commands above. Vite binds to 127.0.0.1 on port 5173 and fails if the port is occupied. Remove any old WG_FRONTEND_PORT override or set it to 5173 before starting FastAPI.
 
 The API defaults to http://127.0.0.1:8000. To override it, run Copy-Item .env.example .env.local from frontend if no local file exists. Edit VITE_API_BASE_URL and restart Vite. This value is public in the browser bundle. Never put credentials in VITE_ variables.
 
-Open http://127.0.0.1:5173/ and confirm Connected with the service name and version. Stop Uvicorn with Ctrl+C, select Check again and confirm Disconnected. Restart Uvicorn and select Retry to recover. Checks run on mount and on demand. See [architecture](docs/ARCHITECTURE.md).
+Open http://127.0.0.1:5173/ and choose a city or use current location. Check the weather and air-quality timestamps separately. For internal diagnostics use GET /health directly. See [architecture](docs/ARCHITECTURE.md).
 
 ## Manual city lookup · 2A
 
@@ -71,7 +71,7 @@ foreach ($city in 'Bangalore','New Delhi','London','Springfield') {
 
 GET /api/v1/locations?query=Bangalore accepts 2–80 trimmed characters with a letter and no digits. The results array holds up to ten choices. Optional metadata may be null. No match returns HTTP 200 with an empty array. Expect 422 for invalid input, 429 for throttling, 502 for invalid or rejected provider responses, 503 for unavailability and 504 for timeouts. The backend tests use synthetic responses. The commands above use live data.
 
-Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) using [GeoNames](https://www.geonames.org/) data. See [notices](THIRD_PARTY_NOTICES.md) for attribution and transformations. The future 4B planner will prioritize permission-based one-time browser location and keep manual search available. The location interface is pending.
+Location search by [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) using [GeoNames](https://www.geonames.org/) data. See [notices](THIRD_PARTY_NOTICES.md) for attribution and transformations. The location picker supports permission-based browser location and manual search.
 
 ## Outdoor weather · 2B
 
@@ -90,7 +90,7 @@ GET /api/v1/weather accepts numeric latitude from −90 to 90 and longitude from
 
 Expect 24 consecutive UTC records beginning at the first hourly provider timestamp at or after retrieval. These are model forecasts. Retrieval time records when the backend obtained the data. Use the IANA timezone to display local dates. Each record includes time_utc, temperature_c and apparent_temperature_c (°C), relative_humidity_pct and precipitation_probability_pct (%), wind_speed_kmh (km/h), visibility_m (metres) and weather_code (WMO code). Null means unknown. See [architecture](docs/ARCHITECTURE.md) for failure handling.
 
-Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized and filtered by WinterGuard AI. The React screen still checks health only.
+Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized and filtered by WinterGuard AI.
 
 ## Outdoor air quality · 2C
 
@@ -103,7 +103,7 @@ $air.hourly.Count
 $air.hourly | Select-Object -First 3
 ```
 
-Expect 24 consecutive upcoming hourly timestamps in UTC. Each record has time_utc, us_aqi (US index points), pm2_5_ug_m3 and pm10_ug_m3 (μg/m³). The standard is US AQI in all countries. Null means unavailable. These are outdoor model forecasts. Current readings are pending. See the combined endpoint below. GET URLs may persist in browser history or proxy logs.
+Expect 24 consecutive upcoming hourly timestamps in UTC. Each record has time_utc, us_aqi (US index points), pm2_5_ug_m3 and pm10_ug_m3 (μg/m³). The standard is US AQI in all countries. Null means unavailable. These are outdoor model forecasts. Current estimates use a separate POST endpoint. See the combined endpoint below. GET URLs may persist in browser history or proxy logs.
 
 Air quality forecasts by [CAMS ENSEMBLE and CAMS Global](https://atmosphere.copernicus.eu/) via [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). See [attribution and processing](THIRD_PARTY_NOTICES.md).
 
@@ -130,4 +130,17 @@ $f.hourly.Count
 $f.hourly | Select-Object -First 1
 ```
 
-GET /api/v1/forecast requires latitude (−90 to 90) and longitude (−180 to 180) only. Read completeness and both provider statuses even on HTTP 200. A response can have 24 timestamps with missing values. The 10 fields per hour use the weather and air-quality units above. Null means unknown. HTTP 422 indicates invalid coordinates. HTTP 503 returns the same metadata with no hours when neither source supplies a usable series. Current conditions, scoring and recommendations remain out of scope. See [architecture](docs/ARCHITECTURE.md) and [credits](THIRD_PARTY_NOTICES.md).
+GET /api/v1/forecast requires latitude (−90 to 90) and longitude (−180 to 180) only. Read completeness and both provider statuses even on HTTP 200. A response can have 24 timestamps with missing values. The 10 fields per hour use the weather and air-quality units above. Null means unknown. HTTP 422 indicates invalid coordinates. HTTP 503 returns the same metadata with no hours when neither source supplies a usable series. Separate routes handle current estimates and planning. See [architecture](docs/ARCHITECTURE.md) and [credits](THIRD_PARTY_NOTICES.md).
+
+## Current outdoor estimates · 4B
+
+Run both servers using the local instructions above. In PowerShell test a public city centre with
+
+```powershell
+$point = @{ latitude = 25.29; longitude = 51.53 } | ConvertTo-Json
+Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/current -Method Post -ContentType application/json -Body $point | ConvertTo-Json -Depth 5
+```
+
+POST /api/v1/current accepts only numeric latitude [-90,90] and longitude [-180,180]. The response has kind current_estimate, status, weather and air_quality metadata (attribution, time_utc, retrieved_at_utc, timezone, error_status), temperature_c, apparent_temperature_c, relative_humidity_pct, wind_speed_kmh, visibility_m, us_aqi and us_aqi_category. Null means unavailable. HTTP 200 covers complete and partial results. HTTP 503 returns unavailable when all measurements are missing. Invalid input returns 422 with a generic detail. Responses use no-store.
+
+Use HTTPS outside local development. If browser permission is already granted, opening the page can request one position. Otherwise use the explicit action or search for a city. Refresh reuses the rounded location. Select Use current location again to request another position. No account, stored location or continuous tracking. Weather and air quality are model estimates, not station observations. Plan generation remains disabled.

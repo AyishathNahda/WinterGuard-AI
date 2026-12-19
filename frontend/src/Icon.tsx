@@ -24,7 +24,7 @@ const paths = {
   weather: 'M7 20a5 5 0 1 1 1-10 6 6 0 0 1 11 2 4 4 0 0 1-1 8ZM5 10a5 5 0 0 1 9-4M9 2v1M2 5l1 1m13-3-1 1',
   check: 'M4 12l5 5L20 6',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
-  lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm1 0V7a5 5 0 1 1 10 0v3m-5 4v3',
+  down: 'M6 9l6 6 6-6',
 }
 
 export type SymbolName = keyof typeof paths

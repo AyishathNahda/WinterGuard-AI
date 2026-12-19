@@ -133,3 +133,24 @@ dialog p {margin-top:14px}
   label:has(:checked) {outline:2px solid Highlight}
   label:has(:focus-visible) {outline:3px dashed CanvasText}
 }
+/* Location and current estimates */
+.location {cursor:pointer; min-width:0; max-width:40%; color:var(--color-teal)}
+.location span {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.location:hover {background:var(--color-active)}
+.picker {max-height:88dvh; overflow:auto; overscroll-behavior:contain}
+.picker button {width:100%; min-width:44px}
+.picker button[aria-label] {width:44px}
+.locate {color:white; background:var(--color-teal); padding:11px 16px; border-radius:12px; margin-block:14px}
+.picker label {display:block; border-top:1px solid var(--color-line); padding-top:16px; margin:18px 0 8px; font-weight:650}
+.picker input {border:1px solid #8398ac; padding:12px; width:100%; border-radius:10px}
+.picker li button {justify-content:flex-start; font-weight:500; text-align:left; padding:12px; border-bottom:1px solid var(--color-line)}
+.picker li button:hover {background:var(--color-active)}
+.conditions .privacy {font-size:.94rem}
+.conditions p {overflow-wrap:anywhere}
+.conditions .warning {color:#914600}
+.high {color:#a42a27}
+.good {color:var(--color-teal)}
+.freshness {display:grid; gap:4px}
+.freshness>div:first-child {font-weight:650; font-size:1rem; margin-bottom:4px}
+.refresh {margin:6px 0 -10px}
+@media(max-width:640px) { .location {max-width:100%} }
