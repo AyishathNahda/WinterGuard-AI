@@ -4,6 +4,8 @@
 
 **Find a better time for a winter walk, commute or workout.**
 
+**[▶ Watch the WinterGuard AI demo on YouTube](https://youtu.be/MRmhv9quBUw)** · 2:56 · AWS SAM Local
+
 React · TypeScript · FastAPI · Python 3.13 · AWS SAM Local · Docker
 
 [Run locally](#run-locally) · [Architecture](#architecture) · [RiskShield](#riskshield) · [Test results](#verification)
