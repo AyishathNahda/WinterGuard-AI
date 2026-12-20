@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCurrent, type ConditionsData, type Point } from './api'
 
+import { demo, demoPlace, type Scenario } from './demo'
 import { nearbyCity } from './locality'
 
-export type Place = Point & { label: string, automatic?: boolean }
+export type Place = Point & { label: string, automatic?: boolean, scenario?: Scenario }
 type State = { stage: 'idle' | 'detecting' | 'blocked', message: string, place?: undefined }
   | { stage: 'loading' | 'failed', place: Place, message: string }
   | { stage: 'ready', place: Place, data: ConditionsData }
@@ -21,10 +22,10 @@ export function useLocation(clearPlan: () => void) {
     return active.current.signal
   }, [])
 
-  const choose = useCallback(({ label, latitude, longitude, automatic }: Place, refresh = false) => {
+  const choose = useCallback(({ label, latitude, longitude, automatic, scenario }: Place, refresh = false) => {
     if (!refresh) clearPlan()
     const signal = begin()
-    const place = { label: automatic ? 'Current location' : label, latitude: round(latitude), longitude: round(longitude), automatic }
+    const place = { scenario, label: automatic ? 'Current location' : label, latitude: round(latitude), longitude: round(longitude), automatic }
     setState({ stage: 'loading', place, message: 'Getting current estimates…' })
     getCurrent(place, signal).then(data => {
       if (!signal.aborted) setState({ stage: 'ready', data, place })
@@ -54,6 +55,10 @@ export function useLocation(clearPlan: () => void) {
   }, [begin, choose, clearPlan])
 
   useEffect(() => {
+    if (demo) {
+      const timer = setTimeout(() => choose(demoPlace('winter')), 0)
+      return () => { clearTimeout(timer); active.current?.abort() }
+    }
     const signal = begin()
     async function checkPermission() {
       if (!window.isSecureContext || !navigator.geolocation || !navigator.permissions) return
@@ -66,7 +71,7 @@ export function useLocation(clearPlan: () => void) {
     }
     void checkPermission()
     return () => active.current?.abort()
-  }, [begin, detect])
+  }, [begin, choose, detect])
 
   const [named, setNamed] = useState<{ place: Place, label: string }>()
   const place = state.place

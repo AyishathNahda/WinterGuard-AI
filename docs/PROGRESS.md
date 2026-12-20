@@ -1,5 +1,7 @@
 # Progress
 
+Historical checkpoint notes reflect status at the time. The final architecture uses [AWS SAM Local](SAM_DEMO.md).
+
 ## December 18, 2026 · Checkpoint 1A
 
 Initialized an empty main branch with git init -b main. Added .gitignore, .env.example, README.md, THIRD_PARTY_NOTICES.md, project plan, progress, AI disclosure and npm license records. Added frontend package manifest and lockfile, Vite, TypeScript and ESLint configs, index.html and src/{main.tsx,App.tsx,index.css}.
@@ -131,3 +133,29 @@ The owner verified the working 4C journey and requested corrections before publi
 The final public query matrix matched 47 of 53 targets. See [location verification](LOCATION_VERIFICATION.md) for failures and browser checks. Browser checks included keyboard search, focus, Escape, 12 responsive widths, 200% pinch zoom and five widths with double text size after fixing overflow. Live London and Doha plans exercised success and exclusions. Simulated outages, partial data, missing evidence and no time in period were separate tests. Windows pip check passed. Backend suite passed 323 tests in 6.31 seconds including 17 new cases. Frontend typecheck, lint and build passed. No commit, push, deployment or paid service. Both 4C and 4D await owner review.
 
 The owner reviewed and approved the combined 4C and 4D MVP with a final UI correction. Codex removed public technical breakdowns, retained source credits and cautions, and preserved the backend evidence and safeguards.
+
+## December 19, 2026 · Publication and Checkpoint 5A
+
+4C and 4D were published together at [e865253](https://github.com/AyishathNahda/WinterGuard-AI/commit/e865253c0a2834707babc8416c677368dac71e96) after the approved UI adjustment, staged-file review, frontend checks and 323 passing tests. Remote main matched local HEAD.
+
+5A is local only. See the [Mumbai guide](AWS_DEPLOYMENT.md). Pinned Linux wheel build and ZIP integrity passed on Windows. pip check passed, 323 regression tests passed in 6.12 s and 10 deployment checks passed in 1.06 s including a synthetic recommendation. Typecheck, lint and production build passed. Loopback production build was rejected as intended. Static geography copy matched. Seven CloudFormation resource types passed a public schema check for required and recognized top-level properties. No Linux execution, cloud validation, account verification, deployment or paid service. Owner review pending.
+
+## December 19, 2026 · Checkpoint 5B preflight only
+
+Cloud eligibility was unverified at this stage. Deployment is on hold pending provider clarification, authentication, account checks and explicit approval. No AWS resources or Git publication.
+
+Local checks passed with pip check, 323 regression tests (6.77 s), 10 deployment tests (1.79 s), typecheck, lint and production compilation with a placeholder. The static geography file matched its source. The official Lambda Python 3.13.18 x86-64 image loaded Linux pydantic-core, both backend datasets and returned 200 for the synthetic health event with networking disabled. AWS CLI 2.44.5 browser login capability verified offline. [Archived preflight](AWS_PREFLIGHT.md).
+
+## December 20, 2026 · Checkpoint 5C
+
+The project account was matched in 5B. Service access checks failed, so cloud deployment remains on hold. No credentials are needed for 5C. The signed SAM MSI returned 1603. Installed official AWS SAM CLI 1.175.0 from PyPI in an isolated ignored environment. Docker Desktop ran the Python 3.13 Lambda container with a warm HTTP API proxy. No AWS resources created.
+
+Final checks passed with 323 backend tests, 10 Lambda compatibility checks, 10 synthetic scenario tests and 8 SAM HTTP tests. Typecheck, lint and the live-mode placeholder production build passed. Edge rendered the real SAM results at desktop and mobile widths, including the 1 PM to 3 PM shift, snow and pollution exclusions. Seven browser API responses returned HTTP 200 with synthetic markers. See [demo guide](SAM_DEMO.md). Independent verification, publication and video submission pending.
+
+## December 20, 2026 · Checkpoint 5C.1
+
+Restored the live 4D experience as the default on 5173 through SAM Local 3001. Retained the optional synthetic competition UI on 5174 and API on 3000. All 351 earlier tests and six additional live SAM checks passed, including the opt-in London provider test. Edge checked live manual search and recommendations, mobile layout, permission-based location using a Paris override and all three synthetic scenarios. No live data is approved for the public demonstration. [Instructions](SAM_LIVE.md). No cloud deployment or Git publication.
+
+## December 20, 2026 · Submission freeze
+
+Owner approved 5C.1 and the availability recheck. SAM Local is the final architecture. The original live interface and separate synthetic recording mode are frozen. The approved 357-test run is the verification baseline. The [recording script](DEMO_SCRIPT.md) uses synthetic data exclusively. No cloud deployment.

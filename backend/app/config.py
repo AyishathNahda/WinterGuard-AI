@@ -15,6 +15,13 @@ class Settings(BaseSettings):
     version: str = Field(default="0.1.0", min_length=1)
     frontend_port: Literal["5173"] = "5173"
 
+    frontend_origin: str | None = Field(
+        default=None,
+        pattern=r"^https://[a-z0-9][a-z0-9-]*\.[a-z0-9]+\.amplifyapp\.com$",
+    )
+
     @property
     def origins(self) -> list[str]:
+        if self.frontend_origin:
+            return [self.frontend_origin]
         return [f"http://{host}:{self.frontend_port}" for host in ("localhost", "127.0.0.1")]

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { demo } from './demo'
 import { Icon, type SymbolName } from './Icon'
 import type { ConditionsData } from './api'
 import type { LocationControl } from './useLocation'
@@ -37,8 +38,8 @@ function Freshness({ data }: { data: ConditionsData }) {
     </div>
     <div>Weather · <LocalTime source={data.weather}/></div>
     <div>Air quality · <LocalTime source={data.air_quality}/></div>
-    {stale && <strong className="warning" role="status">Older estimates. Refresh for current conditions.</strong>}
-    <div>Open-Meteo and CAMS</div>
+    {!demo && stale && <strong className="warning" role="status">Older estimates. Refresh for current conditions.</strong>}
+    <div>{demo ? 'Synthetic data · Fixed scenario time' : 'Open-Meteo and CAMS'}</div>
   </div>
 }
 
@@ -53,12 +54,12 @@ export function Conditions({ location }: { location: LocationControl }) {
   const data = state.stage === 'ready' ? state.data : null
   const busy = state.stage === 'detecting' || state.stage === 'loading'
   return <section className="panel conditions">
-    <h2><Icon name="weather" size={28}/>Current conditions</h2>
+    <h2><Icon name="weather" size={28}/>{demo ? 'Simulated conditions' : 'Current conditions'}</h2>
     <p role="status" className={state.stage === 'blocked' || state.stage === 'failed' ? 'warning' : ''}>
-      {state.stage === 'ready' ? 'Outdoor estimates · ' + state.place.label : state.message}
+      {state.stage === 'ready' ? (demo ? 'Winter scenario · ' : 'Outdoor estimates · ') + state.place.label : state.message}
       {data?.status === 'partial' && <span className="block warning">Some measurements are unavailable.</span>}
     </p>
-    {!state.place && !busy && <>
+    {!demo && !state.place && !busy && <>
       <button className="locate" onClick={detect}><Icon name="pin"/>Use current location</button>
       <p className="privacy">One check per visit with permission. Only rounded coordinates are sent. Or choose a city above.</p>
     </>}
@@ -69,7 +70,7 @@ export function Conditions({ location }: { location: LocationControl }) {
       </div>)}
     </dl>
     {data && <Freshness data={data}/>}
-    {state.place && !busy && <button className="textButton refresh" onClick={() => choose(state.place, true)}>
+    {(!demo || !data) && state.place && !busy && <button className="textButton refresh" onClick={() => choose(state.place, true)}>
       <Icon name="reset" size={17}/>{state.stage === 'failed' || data?.status === 'partial' ? 'Retry' : 'Refresh'}
     </button>}
   </section>

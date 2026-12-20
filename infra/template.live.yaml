@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WinterGuard local live development only
+Resources:
+  WinterGuardLive:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../.aws-sam/lambda.zip
+      Handler: lambda_entry.handler
+      Runtime: python3.13
+      Architectures: [x86_64]
+      MemorySize: 512
+      Timeout: 20
+      Events:
+        Http:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+            PayloadFormatVersion: '2.0'

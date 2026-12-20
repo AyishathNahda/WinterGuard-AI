@@ -9,6 +9,7 @@ type Outcome = { kind: 'empty' | 'loading' } | { kind: 'error', message: string 
 function message(error: unknown) {
   if (error instanceof RequestFailure) {
     switch (error.status) {
+      case 429: return 'The planner is busy. Wait a minute before trying again.'
       case 422: return 'Check your location and activity choices before trying again.'
       case 503: return 'A forecast provider is unavailable. Please try again later.'
       case 504: return 'The forecast request timed out. Please try again.'
@@ -37,7 +38,7 @@ export function usePlan() {
       const plan = await getPlan({
         ...selection, latitude: place.latitude, longitude: place.longitude,
         location_label: place.label.length <= 100 && place.label !== 'Current location' ? place.label : undefined,
-      }, controller.signal)
+      }, controller.signal, place.scenario)
       if (!controller.signal.aborted) setOutcome({ kind: 'result', plan })
     } catch (error) {
       if (!controller.signal.aborted) setOutcome({ kind: 'error', message: message(error) })

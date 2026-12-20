@@ -1,6 +1,8 @@
 # AI tool disclosure
 
-## December 18, 2026
+ChatGPT supported planning and technical review. Codex assisted with implementation, tests, troubleshooting, documentation and the submission draft. The owner independently reviewed the application and approved 5C.1 and the final SAM Local architecture. RiskShield runs deterministic rules without an AI service.
+
+## Historical notes beginning December 18, 2026
 
 - ChatGPT provided project planning, technical review and guidance.
 - Codex inspected the environment, implemented the frontend foundation, configured Git exclusions, prepared documentation and ran verification commands.
@@ -28,3 +30,11 @@ December 19, 2026. Codex connected the 4C planner, checked GeoNames terms, trans
 December 19, 2026. The owner tested 4C and requested usability corrections. Codex inspected geographic sources, adapted GeoNames data, refined search and forecast explanations, tested live and synthetic cases and documented remaining coverage gaps. Review of 4C and 4D is pending.
 
 The owner reviewed and approved the combined 4C and 4D MVP with a final UI correction. Codex removed public technical breakdowns, retained source credits and cautions, and preserved the backend evidence and safeguards.
+
+December 19, 2026. Codex reviewed official public AWS pricing and Open-Meteo terms, prepared Lambda packaging, production guards, infrastructure and the runbook, and ran local tests. The owner selected Mumbai and confirmed that account eligibility is unknown. Human review of 5A is pending. No AWS account access or deployment.
+
+December 19, 2026. Codex ran the Linux runtime and local test suites, verified AWS CLI capabilities, reviewed the provider and competition terms, and prepared the 5B preflight and concurrency proposal. The owner requested a hold on public deployment. No sign-in or cloud changes.
+
+December 20, 2026. Codex implemented the isolated local SAM demonstration, authored synthetic input fixtures, prepared PowerShell commands, and ran backend, Docker, frontend and browser checks. The owner chose SAM and approved installation. Independent review of the 5C changes is pending. ChatGPT assisted with planning and technical guidance. No AI model participates in the application’s scoring or explanations.
+
+December 20, 2026. Codex connected the existing live app to SAM Local, separated the browser origins, and tested manual and permission-based location handling with public city centres in an isolated Edge profile. The owner requested restoration of the 4D experience. The owner subsequently approved 5C.1.

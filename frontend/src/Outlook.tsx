@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { demo } from './demo'
 import { Icon } from './Icon'
 import { activities, type Plan, type Recommendation } from './plans'
 import type { Planning } from './usePlan'
@@ -48,16 +49,21 @@ function WindowResult({ plan }: { plan: Plan & { status: 'recommended' } }) {
   const { primary: w, timezone: zone } = plan
   const date = format(w.start_utc, zone, 'date')
   const today = format(plan.reference_utc, zone, 'date')
+  const compare = demo && plan.preferences.includes('air_quality') ? plan.alternatives[0] : undefined
+  const peakAqi = (window: Recommendation) => Math.max(...window.evidence.map(row => row.us_aqi))
   const lower = plan.alternatives.some(alt => w.score < alt.score)
   return <>
     <div className="recommended">
       <strong>Best match for your {plan.duration_minutes}-minute {activityNames[plan.activity]}</strong>
-      <p>{date === today && 'Today · '}{date}</p>
+      <p>{!demo && date === today && 'Today · '}{date}</p>
       <h3>{range(w, zone)}</h3>
       <p>Local time · {zone.replaceAll('_', ' ')}</p>
     </div>
-    <p>{lower ? 'This time has the lowest overall concern among the options shown.' :
-      'This time was the best match we found for your choices.'} The comparison includes air quality, cold, wind and precipitation.</p>
+    {compare && peakAqi(w) < peakAqi(compare) ?
+      <p>With extra weight on air quality, the best match has a peak US AQI of <strong>{peakAqi(w)}</strong>,
+        compared with {peakAqi(compare)} at {format(compare.start_utc, zone, 'both')}.</p> :
+      <p>{lower ? 'This time has the lowest overall concern among the options shown.' :
+      'This time was the best match we found for your choices.'} The comparison includes air quality, cold, wind and precipitation.</p>}
     <div className="concern"><strong>RiskShield concern · {points(w.score)} / 100</strong>
       <p>Lower scores mean less concern. Conditions can still change.</p></div>
     {forecastSummary(w)}
@@ -95,7 +101,7 @@ function ForecastResult({ plan, label }: { plan: Plan, label?: string }) {
   const zone = plan.timezone ?? 'UTC'
   const [title, explanation] = plan.primary ? [] : noMatch(plan)
   return <>
-    <p className="planContext">{label} · {activities[plan.activity]} · {plan.duration_minutes} min</p>
+    <p className="planContext">{demo && 'Synthetic demo · '}{label} · {activities[plan.activity]} · {plan.duration_minutes} min</p>
     {plan.status === 'recommended' ? <>
       <WindowResult plan={plan}/>
       {plan.alternatives.length > 0 && <div className="alternatives">
@@ -113,7 +119,7 @@ function ForecastResult({ plan, label }: { plan: Plan, label?: string }) {
       {plan.status === 'provider_unavailable' && <Retry/>}
     </>}
     {plan.status !== 'provider_unavailable' && <p className="sources">
-      Forecasts from Open-Meteo and CAMS. Checked {format(plan.reference_utc, zone, 'both')} ({zone}).
+      {demo ? 'Simulated forecast · AWS SAM Local · ' : 'Forecasts from Open-Meteo and CAMS. Checked '}{format(plan.reference_utc, zone, 'both')} ({zone}).
     </p>}
   </>
 }

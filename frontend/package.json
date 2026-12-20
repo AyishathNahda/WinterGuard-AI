@@ -5,7 +5,9 @@
   "type": "module",
   "packageManager": "npm@10.9.2",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode live",
+    "dev:direct": "vite --mode direct",
+    "demo": "vite --mode demo",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",

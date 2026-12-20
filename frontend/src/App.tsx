@@ -7,6 +7,7 @@ import { Planner } from './Planner'
 
 import { useLocation, type LocationControl } from './useLocation'
 import { usePlan } from './usePlan'
+import { demo, demoPlace, scenarios } from './demo'
 import { LocationPicker } from './LocationPicker'
 
 function Header({ location }: { location: LocationControl }) {
@@ -24,7 +25,14 @@ function Header({ location }: { location: LocationControl }) {
         </svg>
         <span>WinterGuard <b>AI</b></span>
       </div>
-      <LocationPicker location={location}/>
+      {demo ? <label className="scenario">Winter scenario
+        <select value={location.state.place?.scenario ?? 'winter'} onChange={event => {
+          const key = event.target.value
+          if (key === 'winter' || key === 'smog' || key === 'snow') location.choose(demoPlace(key))
+        }}>
+          {Object.entries(scenarios).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
+        </select>
+      </label> : <LocationPicker location={location}/>}
       <button className="help" onClick={() => help.current?.showModal()}><Icon name="help"/>How it works</button>
     </div>
     <dialog ref={help} aria-labelledby="guide">
@@ -33,7 +41,7 @@ function Header({ location }: { location: LocationControl }) {
       </div>
       <p>Try the planner by choosing an activity, duration and time of day. Select conditions you want RiskShield to give extra weight.</p>
       <p>RiskShield compares hourly forecasts. Lower scores mean less environmental concern. A window can still be excluded for severe conditions or missing evidence.</p>
-      <p>Current conditions are outdoor model estimates. Select a city or allow a one-time location check. Generate a plan to compare future activity times separately from current conditions.</p>
+      {demo ? <p>Compare three fictional winter days in Toronto. Change a preference and generate a new plan to see how the same measurements rank differently.</p> : <p>Current conditions are outdoor model estimates. Select a city or allow a one-time location check. Generate a plan to compare future activity times separately from current conditions.</p>}
     </dialog>
   </header>
 }
@@ -44,6 +52,9 @@ export default function App() {
   return <>
     <Header location={location}/>
     <main className="wrap">
+      {demo && <div className="demoBanner"><strong>Synthetic demo</strong>
+        <span>Toronto, Canada · 20 Dec 2026 · 6:00 AM</span>
+        <span>AWS SAM Local · Simulated weather and air quality</span></div>}
       <div className="hero">
         <Alpine/>
         <div><h1>Plan your time outdoors</h1>
@@ -57,8 +68,9 @@ export default function App() {
     </main>
     <footer className="wrap">
       <p>RiskShield is an experimental environmental comparison score. It cannot guarantee safety.</p>
+      {demo ? <p>Fictional measurements for demonstration only. No device location or live forecasts are used.</p> : <>
       <p>We use rounded coordinates for estimates. We do not store your location or preferences.</p>
-      <p>Weather and air quality · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cities via <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)</p>
+      <p>Weather and air quality · <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cities via <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)</p></>}
     </footer>
   </>
 }

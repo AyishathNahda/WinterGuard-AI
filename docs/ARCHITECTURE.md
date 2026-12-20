@@ -1,14 +1,6 @@
-# Local architecture · 1C (historical, superseded in 4A)
+# WinterGuard AI architecture
 
-React at http://127.0.0.1:5173 calls FastAPI at http://127.0.0.1:8000/health directly from the browser. There is no proxy or persistent connection.
-
-1. Vite supplies the public VITE_API_BASE_URL at development startup or build time. The API client defaults to the local backend.
-2. App starts a check on mount or button activation. A pending check disables the button. Effect cleanup aborts the request and prevents stale state updates.
-3. The client sends GET without cookies or cache reuse. A five-second timeout covers response headers and JSON reading.
-4. FastAPI permits browser reads from http://localhost:5173 and http://127.0.0.1:5173 for GET without credentials. No wildcard origins are allowed. CORS controls browser access and does not authenticate requests.
-5. The client accepts a successful HTTP response with nonempty name and version strings and status equal to ok. React announces the last result in a status region. Network or CORS failures, timeouts, HTTP errors and malformed responses allow manual retry.
-
-React StrictMode may start and cancel an extra development request. The check reports process availability at the last attempt. There is no polling or external service check.
+The final application uses [live SAM Local](SAM_LIVE.md) by default. The [synthetic demonstration](SAM_DEMO.md) runs separately. See the [system diagram](../README.md#architecture). The sections below trace the underlying services and their development. Direct Uvicorn diagnostics are optional.
 
 ## 2A manual location lookup
 
@@ -103,3 +95,13 @@ When no match is found, an explicit city qualifier or recognized multiword-query
 Automatic matching uses the same rounded coordinates. Within 10 km, reject mixed-country candidates. Keep the nearest city within 2 km. Otherwise prefer a capital or city with at least 250,000 people within 4 additional km of the nearest centre. The word Near denotes proximity. The display never changes the coordinates sent to current conditions or planning.
 
 Forecast view uses the server reference and geographic timezone. The peak US AQI category, lowest apparent temperature, maximum precipitation probability and wind, and minimum visibility are independent summaries of the underlying hours. The peak AQI and the experimental score remain distinct. The bars represent returned hourly contribution totals on a 0-100 scale. Presentation never alters eligibility or reorders windows.
+
+The [earlier hosting proposal](AWS_DEPLOYMENT.md) was archived without deployment.
+
+## Checkpoint 5C · working local demonstration
+
+See the [SAM diagram and recording guide](SAM_DEMO.md). The demo Vite process on 5174 proxies /simulation to 127.0.0.1:3000. SAM emulates the HTTP API proxy, creates a v2 event and invokes demo_entry.handler inside Docker. Mangum dispatches to a separate FastAPI application. Its synthetic inputs pass through the packaged environmental models, combine, plan_activity and explain. The fixed clock is injected into alignment and ranking. The demo never registers live-provider routes, requests device position or falls back to external search. The existing live entry points and rules remain separate. A missing synthetic response marker fails the demo request.
+
+## 5C.1 · live application by default
+
+[Live SAM guide and diagram](SAM_LIVE.md). Port 5173 proxies /live to SAM on 3001, invoking the packaged lambda_entry.handler. Only the SAM Local runtime uses the local FastAPI origins without a deployment origin. Provider calls, original routes and RiskShield remain unchanged. The synthetic frontend on 5174 and its SAM function on 3000 are isolated by path, response marker, allowed origins and scenario validation.

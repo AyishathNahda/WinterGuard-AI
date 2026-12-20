@@ -273,3 +273,35 @@ WinterGuard adapted the dataset for frontend/public/localities.json. From popula
 [GeoNames](https://www.geonames.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted December 19, 2026. The same cities15000 archive supplies backend/app/city_names.json. Kept IDs, canonical names, ISO country codes, city-centre latitude and longitude rounded to three decimals, timezones and non-Latin alternate names of 2-80 characters for 5,955 national capitals or places with population at least 100,000 after the existing feature filter. Rebuild both city files with python tools/build_localities.py PATH_TO_CITIES15000_ZIP. This utility reads a downloaded ZIP locally. Upstream snapshots can change.
 
 [GeoNames countryInfo.txt](https://download.geonames.org/export/dump/countryInfo.txt) supplies backend/app/countries.json. Omitted comment and blank lines. Retained the ISO two-letter code as key, with the three-letter code and English name from fields 2 and 5. Country qualification is a search aid. These data do not certify borders. The city and country adaptations carry the same attribution and licence. Live search data and the verification examples use Open-Meteo geocoding with GeoNames data as credited above.
+
+## Lambda adapter
+
+[Mangum 0.22.0](https://pypi.org/project/mangum/0.22.0/) · [source](https://github.com/Kludex/mangum). ASGI adapter for Lambda handlers, including SAM Local. The wheel includes the following license.
+
+MIT License
+
+Copyright (c) 2021 Jordan Eremieff
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Local competition tooling
+
+- [AWS SAM CLI 1.175.0](https://github.com/aws/aws-sam-cli/tree/v1.175.0) by Amazon Web Services, Apache-2.0. [Upstream license](https://github.com/aws/aws-sam-cli/blob/v1.175.0/LICENSE). Installed separately as a local developer tool.
+- [AWS Lambda Python 3.13 base image](https://gallery.ecr.aws/lambda/python) supplied by AWS, used locally through [Docker Desktop](https://www.docker.com/legal/docker-subscription-service-agreement/). The [image sources and licensing notes](https://github.com/aws/aws-lambda-base-images) describe component-specific terms. Neither the image nor Docker software is redistributed here.
+- Synthetic scenario measurements are original test inputs. The demo does not query Open-Meteo, CAMS or a geocoder. The shared geography assets retain the GeoNames notices above. The existing live-provider notices remain applicable to the separate live workflow.

@@ -1,3 +1,4 @@
+import { scenarioQuery, type Scenario } from './demo'
 import { requestJson, record, type Point } from './api'
 
 export const activities = {
@@ -90,7 +91,7 @@ function matches(value: unknown, request: PlanRequest): value is Plan {
     && value.primary === null && !value.alternatives.length && reasons.some(reason => value.reason === reason)
 }
 
-export function getPlan(request: PlanRequest, signal: AbortSignal) {
-  return requestJson('/api/v1/plans', (value): value is Plan => matches(value, request),
+export function getPlan(request: PlanRequest, signal: AbortSignal, scenario?: Scenario) {
+  return requestJson('/api/v1/plans' + scenarioQuery(scenario), (value): value is Plan => matches(value, request),
     JSON.stringify(request), signal, 503)
 }

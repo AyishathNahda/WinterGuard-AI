@@ -1,0 +1,11 @@
+customHeaders:
+  - pattern: '**/*'
+    headers:
+      - key: Cache-Control
+        value: 'public, max-age=0, must-revalidate'
+      - key: Permissions-Policy
+        value: 'geolocation=(self)'
+      - key: Referrer-Policy
+        value: 'no-referrer'
+      - key: X-Content-Type-Options
+        value: 'nosniff'

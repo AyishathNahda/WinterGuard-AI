@@ -1,4 +1,8 @@
-const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+import { demo, scenarioQuery, type Scenario } from './demo'
+
+const liveBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')
+const samLive = import.meta.env.MODE === 'live'
+const baseUrl = demo ? '/simulation' : samLive ? '/live' : liveBase.replace(/\/+$/, '')
 
 export type HealthResponse = {
   name: string
@@ -29,13 +33,17 @@ export async function requestJson<T>(
   const cancel = () => controller.abort()
   signal.throwIfAborted()
   signal.addEventListener('abort', cancel, { once: true })
-  const timer = setTimeout(cancel, 10500)
+  const timer = setTimeout(cancel, import.meta.env.DEV && !demo && !samLive ? 10500 : 26000)
   let responseStatus: number | undefined
   try {
     const response = await fetch(baseUrl + path, {
       ...(body ? { method: 'POST', body, headers: { 'Content-Type': 'application/json' } } : {}),
       signal: controller.signal, cache: 'no-store', credentials: 'omit',
     })
+    const mode = response.headers.get('x-winterguard-mode')
+    if ((demo && mode !== 'synthetic') || (samLive && mode !== 'live') || (!demo && mode === 'synthetic')) {
+      throw new RequestFailure(502)
+    }
     if (!response.ok && response.status !== structuredError) throw new RequestFailure(response.status)
     if (!response.ok) responseStatus = response.status
     const data: unknown = await response.json()
@@ -45,7 +53,7 @@ export async function requestJson<T>(
   } catch (error) {
     if (controller.signal.aborted) throw new RequestFailure(504)
     if (error instanceof SyntaxError) throw new RequestFailure(responseStatus ?? 502)
-    if (error instanceof TypeError) throw new Error('Could not reach the backend. Check that FastAPI is running.', { cause: error })
+    if (error instanceof TypeError) throw new Error('Could not reach WinterGuard. Check your connection and try again.', { cause: error })
     throw error
   } finally {
     clearTimeout(timer)
@@ -88,5 +96,5 @@ function isCurrent(value: unknown): value is ConditionsData {
 export const findCities = (query: string, signal: AbortSignal) =>
   requestJson('/api/v1/locations?query=' + encodeURIComponent(query), isCities, undefined, signal)
 
-export const getCurrent = ({ latitude, longitude }: Point, signal: AbortSignal) =>
-  requestJson('/api/v1/current', isCurrent, JSON.stringify({ latitude, longitude }), signal)
+export const getCurrent = ({ latitude, longitude, scenario }: Point & { scenario?: Scenario }, signal: AbortSignal) =>
+  requestJson('/api/v1/current' + scenarioQuery(scenario), isCurrent, JSON.stringify({ latitude, longitude }), signal)
