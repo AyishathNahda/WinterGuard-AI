@@ -18,7 +18,7 @@ The warmest hour can have the worst air quality. A walk that starts under clear 
 
 ## One walk, two priorities
 
-On a simulated winter day in Toronto, the first choice for a one-hour walk is **1 PM**. Selecting **Air quality** moves the walk to **3 PM**. It feels colder then, but US AQI drops from 60 to 26. Heavy snow and 250 m visibility change the answer entirely.
+On a simulated winter day in Toronto, the first choice for a one-hour walk is **1 PM**. Selecting **Air quality** moves the walk to **3 PM**. It feels colder then, but US AQI drops from 60 to 26. With heavy snow and visibility down to 250 m, no hour qualifies.
 
 | Cleaner air takes priority | No favourable time found |
 | :---: | :---: |
@@ -37,13 +37,13 @@ More synthetic examples · [First comparison](docs/examples/sam-baseline.png) ·
 
 ```mermaid
 flowchart TD
-  L[React live · 5173] -->|Vite /live| A[SAM Local HTTP API · 3001]
-  S[React synthetic · 5174] -->|Vite /simulation| B[SAM Local HTTP API · 3000]
-  subgraph Docker [Docker · Python 3.13 Lambda runtime]
-    A -->|HTTP API v2| C[lambda_entry.handler]
-    B -->|HTTP API v2| D[demo_entry.handler]
-    C --> E[Mangum + live FastAPI routes]
-    D --> F[Mangum + demo FastAPI routes]
+  L["React live · 5173"] -->|Vite /live| A["SAM Local HTTP API · 3001"]
+  S["React synthetic · 5174"] -->|Vite /simulation| B["SAM Local HTTP API · 3000"]
+  A -->|HTTP API v2| C
+  B -->|HTTP API v2| D
+  subgraph Runtime ["Docker · Python 3.13 Lambda runtime"]
+    C[lambda_entry.handler] --> E[Mangum + live FastAPI routes]
+    D[demo_entry.handler] --> F[Mangum + demo FastAPI routes]
     E --> G[Validated hourly forecast]
     F --> G
     G --> H[RiskShield · score, filter and rank]
@@ -59,7 +59,7 @@ The launchers run `sam local start-api`. SAM converts browser requests into HTTP
 
 ## RiskShield
 
-The original contribution is a deterministic comparison of winter activity windows. Preferences can raise concern for selected conditions. Independent safeguards keep a low average from hiding an unacceptable hour.
+RiskShield is WinterGuard’s deterministic algorithm for comparing winter activity windows. Preferences can raise concern for selected conditions. Independent safeguards keep a low average from hiding an unacceptable hour.
 
 1. Align 24 hourly UTC timestamps into 23 supported intervals. Use starting measurements, precipitation probability for the hour ending at the next boundary and weather codes at both ends.
 2. Normalise air quality **A**, apparent cold **C**, wind **W** and precipitation, visibility and weather **P** on a 0–100 concern scale. Let **D** be the sum of the selected terms including their baseline weights, counted once each.
@@ -80,13 +80,15 @@ In the cleaner-air example, the 3 PM window scores **16.31** against **17.63** a
 
 Use Windows PowerShell from the repository root, Docker Desktop in Linux container mode, Python 3.13 x64, Node.js 22.17 and npm 10.9. First install the isolated SAM CLI, dependencies and Lambda package using the [one-time setup commands](docs/SAM_DEMO.md#first-time-setup-in-windows-powershell). Initial downloads require internet access.
 
-**Reproducible synthetic demo** · Start Docker and run in terminal A
+### Reproducible synthetic demo
+
+Start Docker Desktop. In **terminal A**, launch the synthetic API.
 
 ```powershell
 powershell.exe -NoProfile -File .\infra\start-demo.ps1
 ```
 
-Once SAM is listening, run in terminal B
+Once SAM is listening, check its status and start React in **terminal B**.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:3000/health
@@ -95,17 +97,22 @@ npm.cmd --prefix frontend run demo
 
 Open [127.0.0.1:5174](http://127.0.0.1:5174/). Confirm **Synthetic demo**. Choose **Cold morning, clearing skies → Walking → 1 hour → Anytime → Generate my plan**. Repeat with **Air quality**, then try **Heavy snow and low visibility**. Stop each process with Ctrl+C.
 
-**Default live application** · For permitted private development only, use these separate terminals and open [127.0.0.1:5173](http://127.0.0.1:5173/).
+### Default live application
+
+In **terminal A**, launch the live API.
 
 ```powershell
-# Terminal A
 powershell.exe -NoProfile -File .\infra\start-live.ps1
-# Terminal B, after SAM starts
+```
+
+Once SAM is listening, check its status and start React in **terminal B**.
+
+```powershell
 Invoke-RestMethod http://127.0.0.1:3001/health
 npm.cmd --prefix frontend run dev
 ```
 
-Live requests use external providers. Live data is restricted to private development pending clarification of Open-Meteo’s terms for public use. Keep both servers on loopback.
+Open [127.0.0.1:5173](http://127.0.0.1:5173/) and choose a city or allow location access. Use live data only for private development pending clarification of Open-Meteo’s terms for public use. Keep both servers on loopback.
 
 ## Verification
 
@@ -114,12 +121,12 @@ The local test run passed **357 tests** across five suites. Frontend typecheck, 
 | Suite | Passed | Reproduce |
 | --- | ---: | --- |
 | Backend regression | 323 | [PowerShell commands](docs/SAM_DEMO.md#verification-in-a-third-terminal) |
-| Lambda compatibility | 10 | `infra/test_lambda.py` |
-| Isolated synthetic scenarios | 10 | `infra/test_demo.py` |
-| SAM HTTP integration | 8 | `infra/test_sam.py` with port 3000 running |
+| Lambda compatibility | 10 | [test_lambda.py](infra/test_lambda.py) |
+| Isolated synthetic scenarios | 10 | [test_demo.py](infra/test_demo.py) |
+| SAM HTTP integration | 8 | [test_sam.py](infra/test_sam.py) with port 3000 running |
 | Live SAM integration | 6 | [Live checks](docs/SAM_LIVE.md) including an opt-in provider request |
 
-For a browser check, inspect the plan POST under `/simulation/api/v1/plans`, the synthetic response marker and the matching HTTP 200 in the SAM terminal. [Direct API development notes](docs/LOCAL_DEVELOPMENT.md)
+[Browser verification](docs/SAM_DEMO.md#verification-in-a-third-terminal) · [Direct API development](docs/LOCAL_DEVELOPMENT.md)
 
 ## Limits and next steps
 
