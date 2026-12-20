@@ -158,4 +158,4 @@ Restored the live 4D experience as the default on 5173 through SAM Local 3001. R
 
 ## December 20, 2026 · Submission freeze
 
-Owner approved 5C.1 and the availability recheck. SAM Local is the final architecture. The original live interface and separate synthetic recording mode are frozen. The approved 357-test run is the verification baseline. The [recording script](DEMO_SCRIPT.md) uses synthetic data exclusively. No cloud deployment.
+Owner approved 5C.1 and the availability recheck. SAM Local is the final architecture. The original live interface and separate synthetic recording mode are frozen. The approved 357-test run is the verification baseline. The [reproducible demo](SAM_DEMO.md) uses synthetic data exclusively. No cloud deployment.

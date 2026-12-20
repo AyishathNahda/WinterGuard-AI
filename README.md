@@ -2,21 +2,21 @@
 
 # WinterGuard AI
 
-**When is a better time to go outside this winter?**
+**Find a better time for a winter walk, commute or workout.**
 
 React · TypeScript · FastAPI · Python 3.13 · AWS SAM Local · Docker
 
-[Run the demo](#run-locally) · [How RiskShield works](#riskshield) · [Submission](docs/SUBMISSION.md) · [Recording guide](docs/DEMO_SCRIPT.md)
+[Run locally](#run-locally) · [Architecture](#architecture) · [RiskShield](#riskshield) · [Test results](#verification)
 
 </div>
 
-A warmer hour can also have dirtier air. A clear morning forecast can hide snow halfway through a two-hour walk. WinterGuard AI helps walkers, caregivers and commuters compare **whole activity windows** and understand when the forecast gives them good reason to wait.
+The warmest hour can have the worst air quality. A walk that starts under clear skies might end in heavy snow. WinterGuard AI compares conditions across **the entire outing**, ranks times around your priorities and explains when it makes sense to wait.
 
-> **Winter Hacks edition** — The application runs locally through the AWS SAM CLI. The competition demo uses synthetic measurements and a fixed clock. RiskShield calculates every recommendation, alternative and exclusion on request. No cloud deployment or AWS credentials are required.
+> **Built for AWS Winter Hacks** · AWS SAM CLI runs the application locally in Docker without AWS credentials or cloud deployment. The reproducible demo uses synthetic measurements and a fixed clock. RiskShield computes every recommendation, alternative and exclusion on request.
 
 ## One walk, two priorities
 
-In a simulated Toronto winter day, the first choice for a one-hour walk is **1 PM**. Selecting **Air quality** moves the walk to **3 PM**. It feels colder then, but US AQI drops from 60 to 26. Heavy snow and 250 m visibility change the answer entirely.
+On a simulated winter day in Toronto, the first choice for a one-hour walk is **1 PM**. Selecting **Air quality** moves the walk to **3 PM**. It feels colder then, but US AQI drops from 60 to 26. Heavy snow and 250 m visibility change the answer entirely.
 
 | Cleaner air takes priority | No favourable time found |
 | :---: | :---: |
@@ -78,7 +78,7 @@ In the cleaner-air example, the 3 PM window scores **16.31** against **17.63** a
 
 Use Windows PowerShell from the repository root, Docker Desktop in Linux container mode, Python 3.13 x64, Node.js 22.17 and npm 10.9. First install the isolated SAM CLI, dependencies and Lambda package using the [one-time setup commands](docs/SAM_DEMO.md#first-time-setup-in-windows-powershell). Initial downloads require internet access.
 
-**Competition demo** · Start Docker and run in terminal A
+**Reproducible synthetic demo** · Start Docker and run in terminal A
 
 ```powershell
 powershell.exe -NoProfile -File .\infra\start-demo.ps1
@@ -103,11 +103,11 @@ Invoke-RestMethod http://127.0.0.1:3001/health
 npm.cmd --prefix frontend run dev
 ```
 
-Live requests use external providers. Public live-data use and competition recordings with provider data remain on hold pending Open-Meteo clarification. Keep both servers on loopback.
+Live requests use external providers. Live data is restricted to private development pending clarification of Open-Meteo’s terms for public use. Keep both servers on loopback.
 
 ## Verification
 
-The approved local run passed **357 tests** across five suites. Frontend typecheck, lint and the production compilation check also passed. The build uses a placeholder origin for verification only.
+The local test run passed **357 tests** across five suites. Frontend typecheck, lint and the production compilation check also passed. The build uses a placeholder origin for verification only.
 
 | Suite | Passed | Reproduce |
 | --- | ---: | --- |
@@ -129,4 +129,4 @@ Future work could evaluate threshold sensitivity across climates, test explanati
 
 Live weather and geocoding via [Open-Meteo](https://open-meteo.com/), air-quality forecasts from [CAMS](https://atmosphere.copernicus.eu/) via Open-Meteo and locality data from [GeoNames](https://www.geonames.org/). WinterGuard normalises and combines the provider data.
 
-[Third-party notices and licences](THIRD_PARTY_NOTICES.md) · [AI development disclosure](docs/AI_TOOL_DISCLOSURE.md) · [Development log](docs/PROGRESS.md)
+[Third-party notices and licences](THIRD_PARTY_NOTICES.md) · [AI development disclosure](docs/AI_TOOL_DISCLOSURE.md)

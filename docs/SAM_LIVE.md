@@ -5,7 +5,7 @@ The default application shows the original winter illustration, location selecto
 | Mode | SAM launcher | Vite command | Browser | API |
 | --- | --- | --- | --- | --- |
 | Live, private development | powershell.exe -NoProfile -File .\infra\start-live.ps1 | npm.cmd --prefix frontend run dev | http://127.0.0.1:5173 | http://127.0.0.1:3001/health |
-| Fictional Toronto, competition recording | powershell.exe -NoProfile -File .\infra\start-demo.ps1 | npm.cmd --prefix frontend run demo | http://127.0.0.1:5174 | http://127.0.0.1:3000/health |
+| Fictional Toronto, synthetic demo | powershell.exe -NoProfile -File .\infra\start-demo.ps1 | npm.cmd --prefix frontend run demo | http://127.0.0.1:5174 | http://127.0.0.1:3000/health |
 
 Follow the shared [first-time setup](SAM_DEMO.md#first-time-setup-in-windows-powershell) to install dependencies, prepare the Docker image and build the Linux ZIP. If you have a ZIP from 5C, rebuild it before using the live mode. Repeat after backend changes, then restart the live SAM process.
 
@@ -52,6 +52,6 @@ The live suite checks health, CORS isolation, private validation errors, rejecti
 1. Visit 5173. Confirm there is a city selector and no simulation banner. Search London, United Kingdom, select Walking, 1 hour and Air quality, then generate a plan. A valid exclusion can replace a recommendation as the weather changes.
 2. Check the browser Network tab for /live/api/v1/locations, /current and /plans with the live marker. Confirm lambda_entry.handler and corresponding requests in the SAM terminal.
 3. With location permission granted, reload to verify automatic detection. With permission denied, use manual search. Automated browser verification used an overridden Paris city-centre position, never an actual device position.
-4. Visit 5174 for the [recording workflow](SAM_DEMO.md). Confirm that only this mode shows the synthetic banner and Toronto scenario selector. Use only this mode for the competition until provider eligibility is resolved.
+4. Visit 5174 for the [synthetic workflow](SAM_DEMO.md). Confirm that only this mode shows the synthetic banner and Toronto scenario selector. Use only this mode for the competition until provider eligibility is resolved.
 
-Live screenshots are retained locally outside the public submission. No AWS resources are provisioned by either launcher.
+No AWS resources are provisioned by either launcher.

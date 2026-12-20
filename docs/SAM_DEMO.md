@@ -49,7 +49,7 @@ Invoke-RestMethod http://127.0.0.1:3000/health
 npm.cmd --prefix frontend run demo
 ```
 
-3. Open [the demo](http://127.0.0.1:5174/). Confirm the **Synthetic demo** banner and Toronto scenario selector. No Uvicorn process is needed. If the city picker appears, verify that the browser is on 5174. The live application can run separately on 5173. If a port is busy, identify its owner first. Stop both demo terminals with Ctrl+C when finished. Restart SAM after editing fixtures. Keep Docker running while recording.
+3. Open [the demo](http://127.0.0.1:5174/). Confirm the **Synthetic demo** banner and Toronto scenario selector. No Uvicorn process is needed. If the city picker appears, verify that the browser is on 5174. The live application can run separately on 5173. If a port is busy, identify its owner first. Stop both demo terminals with Ctrl+C when finished. Restart SAM after editing fixtures. Keep Docker running while using the demo.
 
 ## How the calculation runs
 
@@ -67,7 +67,7 @@ flowchart LR
 
 Vite removes the simulation prefix. The local HTTP API forwards paths to demo_entry.handler. The handler exposes health, locations, current, weather, air-quality, forecast and plans. Only the Toronto point is accepted. Pass scenario=winter, snow or smog to environmental routes. The isolated FastAPI app registers no live provider handlers. Synthetic responses have X-WinterGuard-Mode: synthetic and Cache-Control: no-store. Demo clients reject missing markers. No user geolocation is requested. Never expose the development servers to the internet.
 
-The replay begins at 06:00 Toronto time on 20 December 2026. The simulated snapshot uses the first sample. The validated weather and air series have 24 timestamps, producing 23 complete hourly intervals. Forecast times stay fixed across recordings. All three scenarios exercise the original [RiskShield rules](RISK_ENGINE.md), including timestamp alignment, ranking, alternatives, no-window reasoning and separate AQI categories. Only inputs are fixtures. Results in this table are observed test expectations.
+The replay begins at 06:00 Toronto time on 20 December 2026. The simulated snapshot uses the first sample. The validated weather and air series have 24 timestamps, producing 23 complete hourly intervals. Forecast times stay fixed across runs. All three scenarios exercise the original [RiskShield rules](RISK_ENGINE.md), including timestamp alignment, ranking, alternatives, no-window reasoning and separate AQI categories. Only inputs are fixtures. Results in this table are observed test expectations.
 
 | Scenario and selections | Outcome |
 | --- | --- |
@@ -76,7 +76,7 @@ The replay begins at 06:00 Toronto time on 20 December 2026. The simulated snaps
 | Heavy snow and low visibility | 250 m visibility and heavy snow exclude all windows |
 | Persistent air pollution · clear preferences | AQI remains above 150. All windows are excluded regardless of preference. |
 
-Compare scores within each preference profile. The 3 PM choice has lower concern than 1 PM under the same air preference. It is not a claim of reduced medical risk. Fictitious particulate and weather readings do not describe actual historical conditions. Real location search, automatic location and live Open-Meteo integration remain available separately via the [live SAM workflow](SAM_LIVE.md). Live-provider use for competition remains on hold. The production build check uses a placeholder origin and is unsuitable for recording.
+Compare scores within each preference profile. The 3 PM choice has lower concern than 1 PM under the same air preference. It is not a claim of reduced medical risk. Fictitious particulate and weather readings do not describe actual historical conditions. Real location search, automatic location and live Open-Meteo integration remain available separately via the [live SAM workflow](SAM_LIVE.md). Live-provider use for competition remains on hold. The production build check uses a placeholder origin and is separate from the local demo.
 
 ## Verification in a third terminal
 
@@ -100,8 +100,6 @@ Remove-Item Env:VITE_API_BASE_URL
 
 For browser verification, use Network to inspect /simulation/api/v1/plans?scenario=winter. Check HTTP 200, the synthetic response header and corresponding POST in the SAM terminal. The results should change after selecting Air quality. Switch scenarios and confirm the old plan clears. A SAM terminal REPORT line describes a local invocation and does not establish cloud billing.
 
-## Recording guide
-
-[2 minute 45 second script and screen directions](DEMO_SCRIPT.md) · [Submission](SUBMISSION.md)
+## Synthetic scenario screenshots
 
 [Baseline screenshot](examples/sam-baseline.png) · [Personalised](examples/sam-recommendation.png) · [Heavy snow](examples/sam-no-window.png) · [Pollution](examples/sam-smog.png) · [Mobile](examples/sam-mobile.png)

@@ -100,7 +100,7 @@ The [earlier hosting proposal](AWS_DEPLOYMENT.md) was archived without deploymen
 
 ## Checkpoint 5C · working local demonstration
 
-See the [SAM diagram and recording guide](SAM_DEMO.md). The demo Vite process on 5174 proxies /simulation to 127.0.0.1:3000. SAM emulates the HTTP API proxy, creates a v2 event and invokes demo_entry.handler inside Docker. Mangum dispatches to a separate FastAPI application. Its synthetic inputs pass through the packaged environmental models, combine, plan_activity and explain. The fixed clock is injected into alignment and ranking. The demo never registers live-provider routes, requests device position or falls back to external search. The existing live entry points and rules remain separate. A missing synthetic response marker fails the demo request.
+See the [SAM diagram and setup guide](SAM_DEMO.md). The demo Vite process on 5174 proxies /simulation to 127.0.0.1:3000. SAM emulates the HTTP API proxy, creates a v2 event and invokes demo_entry.handler inside Docker. Mangum dispatches to a separate FastAPI application. Its synthetic inputs pass through the packaged environmental models, combine, plan_activity and explain. The fixed clock is injected into alignment and ranking. The demo never registers live-provider routes, requests device position or falls back to external search. The existing live entry points and rules remain separate. A missing synthetic response marker fails the demo request.
 
 ## 5C.1 · live application by default
 
